@@ -2,6 +2,7 @@ import SwiftUI
 import UIKit
 import Foundation
 import GarlicCore
+import CoreTransferable
 
 import UniformTypeIdentifiers
 
@@ -34,6 +35,16 @@ struct DiagnosticTextExport {
             do {try Data(text.utf8).write(to:url,options:[.atomic,.completeFileProtection])}
             catch {try? fm.removeItem(at:folder);throw error}
             return url
+    }
+}
+
+// Native iOS 17 sharing requires a Transferable representation. Export the
+// existing protected UTF-8 file instead of sharing a plain String.
+extension DiagnosticTextExport:Transferable {
+    static var transferRepresentation:some TransferRepresentation {
+        FileRepresentation(exportedContentType:.plainText) { item in
+            SentTransferredFile(try item.makeFile())
+        }
     }
 }
 
