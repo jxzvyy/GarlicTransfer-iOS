@@ -4,7 +4,7 @@ import XCTest
 
 final class UploadWireTests:XCTestCase {
     func testRestoreImageSizeLimit() {
-        let cap:UInt64=80*1024*1024
+        let cap:UInt64=4_000_000_000
         XCTAssertFalse(UploadWire.supportsImageSize(0))
         XCTAssertTrue(UploadWire.supportsImageSize(cap))
         XCTAssertFalse(UploadWire.supportsImageSize(cap+1))

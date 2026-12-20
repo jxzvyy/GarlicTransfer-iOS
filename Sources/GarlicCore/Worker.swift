@@ -277,7 +277,7 @@ public final class WorkerClient: @unchecked Sendable {
     // File-backed hosted imports, exports and results share this client-side
     // ceiling. The server may reject a smaller input. Keep chunk sizes and
     // local worker / native transfer ceilings independent.
-    public static let maxRemoteInput = 1024 * 1024 * 1024
+    public static let maxRemoteInput = 11_000_000_000
     static let jobStatusLimit=1024*1024
     public static let chunkSize = 10 * 1024 * 1024
     static func resultFitsLimit(written:Int64,expected:Int64)->Bool {

@@ -358,7 +358,7 @@ extension SaveOwner {
     }
     public static func storedZIP(_ files:[HandoffEntry],limit:Int)throws->Data {
         guard !files.isEmpty,files.count<10000,limit>0,limit<=WorkerClient.maxRemoteInput else{throw invalid()}
-        let limit=SaveInputBudget.currentBufferedLimit(ceiling:limit)
+        let limit=SaveInputBudget.currentBufferedLimit(ceiling:min(limit,Int(UInt32.max)-1))
         var archive=Data(),central=Data(),names=Set<String>()
         func u16(_ n:UInt16,_ d:inout Data){d.append(DownloadWire.le16(n))}
         func u32(_ n:UInt32,_ d:inout Data){d.append(DownloadWire.le32(n))}
@@ -583,7 +583,7 @@ extension SaveOwner {
         let fm=FileManager.default
         let values=try source.resourceValues(forKeys:[.fileSizeKey,.isRegularFileKey,.isSymbolicLinkKey])
         guard values.isRegularFile==true,values.isSymbolicLink != true,let size=values.fileSize,
-              size>0,size<=WorkerClient.maxRemoteInput else{throw WorkerError.invalid("Choose a nonempty file or ZIP up to 1 GiB.")}
+              size>0,size<=WorkerClient.maxRemoteInput else{throw WorkerError.invalid("Choose a nonempty file or ZIP within the 11 GB remote limit.")}
         let header=try DiskSaveIO.prefix(source,count:4)
         let zip=source.pathExtension.lowercased()=="zip" || header==Data([80,75,3,4])
         if !zip {
@@ -680,7 +680,7 @@ extension SaveOwner {
             guard size>0,UploadWire.supportsImageSize(UInt64(size)),
                   entry.name.lowercased() != "manifest.json",
                   names.insert(entry.name.lowercased()).inserted,
-                  UInt64(size)<=512*1024*1024-total else {
+                  UInt64(size)<=UInt64(UploadWire.maxImageSize)-total else {
                 throw WorkerError.invalid("Invalid or oversized encrypted save image.")
             }
             // Exercise the same filename/path checks as the native upload.

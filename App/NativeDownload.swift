@@ -334,8 +334,8 @@ enum NativeDownload {
         return regions
     }
     private static func download(_ entry:ConsoleSaveEntry,channel:DownloadChannel,root:URL,selectionID:UUID,selectedAt:Date,sourceHostID:String,sourceAccountID:String?,report:@escaping @Sendable (String) async -> Void) async throws->[DownloadedFile] {
-        let limit:UInt64=512*1024*1024
-        guard UInt64(entry.size)<=limit else {throw WorkerError.invalid("Entry exceeds the 512 MiB download preview limit")}
+        let limit=UInt64(UploadWire.maxImageSize)
+        guard UInt64(entry.size)<=limit else {throw WorkerError.invalid("Entry exceeds the 4 GB PS5 save limit")}
         let batch=UUID(),folder=root.appendingPathComponent(batch.uuidString,isDirectory:true)
         try FileManager.default.createDirectory(at:folder,withIntermediateDirectories:false,attributes:[.protectionKey:FileProtectionType.completeUntilFirstUserAuthentication])
         var committed=false

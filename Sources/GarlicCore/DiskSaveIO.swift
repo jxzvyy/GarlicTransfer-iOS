@@ -140,13 +140,15 @@ public enum DiskSaveIO {
             let item=try SaveOwner.extractEncryptedResult(at:source,to:folder,limit:limit-total)
             guard names.insert(item.name.lowercased()).inserted else{throw WorkerError.invalid("Two results have the same save filename. Select one per filename or export them separately.")}
             let size=try item.url.resourceValues(forKeys:[.fileSizeKey]).fileSize ?? 0
-            guard size>0,size<=limit-total else{throw WorkerError.invalid("Combined export exceeds 1 GiB. Select fewer saves.")}
+            guard size>0,size<=limit-total else{throw WorkerError.invalid("Combined export exceeds the archive size limit. Select fewer saves.")}
             total+=size;entries.append(item)
         }
         try storedZIP(entries,to:destination,limit:limit)
     }
     public static func storedZIP(_ files:[(name:String,url:URL)],to destination:URL,limit:Int)throws {
         guard !files.isEmpty,files.count<10000,limit>0,limit<=WorkerClient.maxRemoteInput else{throw WorkerError.invalid("Invalid ZIP limits.")}
+        // Classic ZIP offsets and sizes must never overflow or use ZIP64 sentinels.
+        let limit=min(limit,Int(UInt32.max)-1)
         try writeNewFile(destination){out in
             var central=Data(),names=Set<String>()
             func u16(_ n:UInt16,_ d:inout Data){d.append(DownloadWire.le16(n))}
