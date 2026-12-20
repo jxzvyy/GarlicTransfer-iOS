@@ -5,14 +5,14 @@ from unittest.mock import patch
 import PublishingPromotion
 from UpdateSigning import metadata
 
-MANIFEST = dict(repository="jxzvyy/GarlicTransfer-ios", tag="v0.4.30", version="0.4.30",
+MANIFEST = dict(repository="jxzvyy/GarlicTransfer-iOS", tag="v0.4.30", version="0.4.30",
                 build="530", source_run_id="42", source_sha="b" * 40,
                 ipa="GarlicTransfer-iOS-0.4.30-b530.ipa", size=1024, sha256="a" * 64)
 
 
 class PreparedUpdateTests(unittest.TestCase):
     def test_canonical_metadata_binds_exact_source_and_ipa(self):
-        expected = ("garlictransfer-ios-update-v1\njxzvyy/GarlicTransfer-ios\n"
+        expected = ("garlictransfer-ios-update-v1\njxzvyy/GarlicTransfer-iOS\n"
                     "dev.garlictransfer.ios\nv0.4.30\n0.4.30\n530\n42\n"
                     + "b" * 40 + "\nGarlicTransfer-iOS-0.4.30-b530.ipa\n1024\n"
                     + "a" * 64 + "\n")
