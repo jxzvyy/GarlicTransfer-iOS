@@ -43,7 +43,7 @@
 | **Traitement** | Déchiffrer, chiffrer et réattribuer les sauvegardes avec des services autorisés. |
 | **Bibliothèque** | Classer les sauvegardes, importer et exporter des ZIP, modifier les sauvegardes déchiffrées dans Fichiers et conserver les originaux. |
 | **Comptes PSN** | Détecter les profils, enregistrer les identifiants de compte et choisir le compte de destination. |
-| **ReRegion (expérimental)** | Préparer les sauvegardes pour différents identifiants de titre PPSA. |
+| **ReRegion** | Préparer les sauvegardes pour différents identifiants de titre PPSA. |
 | **Worker JB local (expérimental)** | Utiliser une PS5 jailbreakée compatible pour traiter les sauvegardes ou obtenir des clés de transfert. |
 | **Personnalisation** | Skins, polices, apparence et mode Confidentialité. |
 | **Mises à jour et activité** | Rechercher des mises à jour, gérer la file et consulter les journaux et diagnostics. |
@@ -149,15 +149,15 @@ Vérifiez le titre et le compte de destination, puis suivez les instructions de 
 
 > **Important :** un envoi peut écraser ou supprimer les sauvegardes de la console. Conservez des copies et vérifiez le résultat dans le jeu avant de supprimer les originaux.
 
-## Fonctions expérimentales
-
-### ReRegion
+## ReRegion
 
 Choisissez une sauvegarde déchiffrée, un identifiant de titre PPSA et un compte de destination. L'application crée un espace de travail indépendant et programme son chiffrement tout en conservant l'original.
 
 La méthode par défaut modifie les métadonnées de région et conserve la keystone source. Un échantillon ou une keystone de destination peut être fourni si nécessaire.
 
 La compatibilité de ReRegion varie selon les jeux et ne garantit pas une conversion pour tous les titres.
+
+## Fonctions expérimentales
 
 <details>
 <summary><strong>Configuration et compatibilité du worker JB local</strong></summary>
