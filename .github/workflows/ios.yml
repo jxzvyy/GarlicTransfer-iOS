@@ -1,0 +1,267 @@
+name: iOS CI and IPA
+
+on:
+  push:
+    branches: [main, developer, release-candidate]
+  pull_request:
+    branches: [main, release-candidate]
+  workflow_dispatch:
+    inputs:
+      release_type:
+        type: choice
+        options: [none, stable, prerelease]
+        default: none
+      marketing_version:
+        type: string
+        default: '0.4.30'
+      build_number:
+        type: string
+        default: '530'
+      release_notes:
+        type: string
+        default: ''
+      preview_only:
+        type: boolean
+        default: false
+      preview_multiple_builds:
+        type: boolean
+        default: false
+      prepare_public_build:
+        type: boolean
+        default: false
+      update_readme:
+        type: boolean
+        default: false
+      promotion_check_run:
+        type: string
+        default: ''
+      promotion_check_signature:
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  publishing-preview:
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.preview_only && inputs.release_type != 'none' && inputs.promotion_check_run == '' }}
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - name: Read-only release preview
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PUBLISH_VERSION: ${{ inputs.marketing_version }}
+          PUBLISH_BUILD: ${{ inputs.build_number }}
+          RELEASE_TYPE: ${{ inputs.release_type }}
+          RELEASE_NOTES: ${{ inputs.release_notes }}
+          UPDATE_README: ${{ inputs.update_readme }}
+          PREVIEW_MULTIPLE_BUILDS: ${{ inputs.preview_multiple_builds }}
+        run: python3 Scripts/PublishingPreview.py
+      - uses: actions/upload-artifact@v7
+        with:
+          name: publishing-preview
+          path: publishing-preview/
+          if-no-files-found: error
+
+  promotion-check:
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.promotion_check_run != '' && inputs.promotion_check_signature != '' && github.ref == 'refs/heads/release-candidate' }}
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - name: Signed promotion check, no writes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PREPARED_RUN: ${{ inputs.promotion_check_run }}
+          UPDATE_SIGNATURE: ${{ inputs.promotion_check_signature }}
+          PROMOTION_MODE: preflight
+        run: python3 Scripts/PublishingPromotion.py
+      - uses: actions/upload-artifact@v7
+        with:
+          path: promotion-preflight.json
+          archive: false
+          if-no-files-found: error
+
+  tests:
+    if: ${{ github.event_name != 'workflow_dispatch' || (!inputs.preview_only && inputs.promotion_check_run == '') }}
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v6
+      - name: Select Xcode 26.3
+        run: |
+          test -d /Applications/Xcode_26.3.app
+          sudo xcode-select --switch /Applications/Xcode_26.3.app/Contents/Developer
+          xcodebuild -version
+      - name: Swift tests
+        run: swift test
+      - name: Localization and Python tests
+        run: |
+          python3 Scripts/AuditLocalization.py
+          python3 -m unittest discover -s Scripts -p 'test_*.py'
+
+  helper:
+    if: ${{ github.event_name != 'workflow_dispatch' || (!inputs.preview_only && inputs.promotion_check_run == '') }}
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - name: Build verified personal helper
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang-19 llvm-19 llvm-19-tools libclang-19-dev curl unzip file make
+          bash Scripts/BuildRenamedLocalHelper.sh "$GITHUB_WORKSPACE/helper"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: garlic-local-helper
+          path: helper/
+          if-no-files-found: error
+
+  build:
+    if: ${{ github.event_name != 'pull_request' && (github.event_name != 'workflow_dispatch' || (!inputs.preview_only && inputs.promotion_check_run == '')) }}
+    needs: [tests, helper]
+    runs-on: macos-26
+    outputs:
+      version: ${{ steps.meta.outputs.version }}
+      build: ${{ steps.meta.outputs.build }}
+      versioned_name: ${{ steps.meta.outputs.versioned_name }}
+      ordinary_name: ${{ steps.meta.outputs.ordinary_name }}
+    steps:
+      - uses: actions/checkout@v6
+      - name: Select Xcode 26.3
+        run: |
+          test -d /Applications/Xcode_26.3.app
+          sudo xcode-select --switch /Applications/Xcode_26.3.app/Contents/Developer
+      - uses: actions/download-artifact@v8
+        with:
+          name: garlic-local-helper
+          path: helper
+      - name: Determine version and build
+        id: meta
+        env:
+          PREPARE: ${{ inputs.prepare_public_build }}
+          INPUT_VERSION: ${{ inputs.marketing_version }}
+          INPUT_BUILD: ${{ inputs.build_number }}
+        run: |
+          set -euo pipefail
+          version="$(sed -nE 's/^ *MARKETING_VERSION: *([0-9.]+).*$/\1/p' project.yml)"
+          base="$(sed -nE 's/^ *CURRENT_PROJECT_VERSION: *([0-9]+).*$/\1/p' project.yml)"
+          offset="$(sed -nE 's/^ *GARLIC_CI_BUILD_OFFSET: *([0-9]+).*$/\1/p' project.yml)"
+          test -n "$version" && test -n "$base" && test -n "$offset"
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch && "$PREPARE" == true ]]; then
+            version="$INPUT_VERSION"
+            build="$INPUT_BUILD"
+          else
+            build="$((offset + GITHUB_RUN_NUMBER))"
+          fi
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          [[ "$build" =~ ^[1-9][0-9]*$ ]]
+          test "$build" -ge "$base"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "build=$build" >> "$GITHUB_OUTPUT"
+          echo "versioned_name=GarlicTransfer-iOS-$version-b$build" >> "$GITHUB_OUTPUT"
+          echo "ordinary_name=GarlicTransfer-iOS-$version" >> "$GITHUB_OUTPUT"
+      - name: Generate native project
+        run: |
+          brew install xcodegen
+          swift Scripts/GenerateAppIcon.swift
+          xcodegen generate
+      - name: Compile native iOS app
+        env:
+          VERSION: ${{ steps.meta.outputs.version }}
+          BUILD: ${{ steps.meta.outputs.build }}
+        run: |
+          xcodebuild -project GarlicTransferIOS.xcodeproj -scheme GarlicTransferIOS \
+            -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' \
+            -derivedDataPath "$RUNNER_TEMP/GarlicDerived" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO ARCHS=arm64 \
+            MARKETING_VERSION="$VERSION" CURRENT_PROJECT_VERSION="$BUILD" build
+      - name: Add helper, ad-hoc sign and validate IPA
+        env:
+          VERSION: ${{ steps.meta.outputs.version }}
+          BUILD: ${{ steps.meta.outputs.build }}
+        run: |
+          set -euo pipefail
+          app="$RUNNER_TEMP/GarlicDerived/Build/Products/Release-iphoneos/GarlicTransferIOS.app"
+          test -d "$app"
+          for file in garlic-local-worker.elf garlic-local-worker.json garlic-local-worker-LICENSE.txt garlic-local-worker-source.txt; do
+            test -s "helper/$file"
+            cp "helper/$file" "$app/$file"
+          done
+          test -s "$app/UpdateSigningKeys.txt"
+          while IFS= read -r -d '' nested; do
+            codesign --force --sign - --timestamp=none "$nested"
+          done < <(find "$app" -depth -type d \( -name '*.framework' -o -name '*.appex' \) -print0)
+          codesign --force --sign - --timestamp=none "$app"
+          codesign --verify --deep --strict --verbose=2 "$app"
+          mkdir -p ipa source "$RUNNER_TEMP/GarlicPackage/Payload"
+          ditto "$app" "$RUNNER_TEMP/GarlicPackage/Payload/GarlicTransferIOS.app"
+          (cd "$RUNNER_TEMP/GarlicPackage" && zip -q -X -r "$GITHUB_WORKSPACE/ipa/GarlicTransfer-iOS-$VERSION-b$BUILD.ipa" Payload)
+          cp "ipa/GarlicTransfer-iOS-$VERSION-b$BUILD.ipa" "ipa/GarlicTransfer-iOS-$VERSION.ipa"
+          python3 Scripts/IPADistribution.py "ipa/GarlicTransfer-iOS-$VERSION-b$BUILD.ipa" \
+            --version "$VERSION" --build "$BUILD" \
+            --source-output source/sideload-source.json --app-dir "$app" \
+            --repository "$GITHUB_REPOSITORY" --revision "$GITHUB_SHA"
+          python3 Scripts/IPADistribution.py "ipa/GarlicTransfer-iOS-$VERSION.ipa" --version "$VERSION" --build "$BUILD"
+          shasum -a 256 ipa/*.ipa
+          echo "IPA version $VERSION, build $BUILD. Ad-hoc signed; re-sign for installation." >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ steps.meta.outputs.ordinary_name }}
+          path: ipa/${{ steps.meta.outputs.ordinary_name }}.ipa
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v7
+        with:
+          path: ipa/${{ steps.meta.outputs.ordinary_name }}.ipa
+          archive: false
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ steps.meta.outputs.versioned_name }}
+          path: ipa/${{ steps.meta.outputs.versioned_name }}.ipa
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v7
+        with:
+          path: ipa/${{ steps.meta.outputs.versioned_name }}.ipa
+          archive: false
+          if-no-files-found: error
+      - name: Source metadata for signed release preparation
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.prepare_public_build }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: prepared-sideload-source
+          path: source/sideload-source.json
+          if-no-files-found: error
+
+  publishing-rehearsal:
+    if: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/release-candidate' && inputs.prepare_public_build && inputs.release_type != 'none' }}
+    needs: build
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v8
+        with:
+          name: ${{ needs.build.outputs.versioned_name }}
+          path: ipa
+      - uses: actions/download-artifact@v8
+        with:
+          name: prepared-sideload-source
+          path: source
+      - name: Rehearse exact release with no writes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PUBLISH_VERSION: ${{ needs.build.outputs.version }}
+          PUBLISH_BUILD: ${{ needs.build.outputs.build }}
+          RELEASE_TYPE: ${{ inputs.release_type }}
+          RELEASE_NOTES: ${{ inputs.release_notes }}
+          UPDATE_README: ${{ inputs.update_readme }}
+        run: python3 Scripts/PublishingRehearsal.py
+      - uses: actions/upload-artifact@v7
+        with:
+          name: publishing-rehearsal
+          path: publishing-rehearsal/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v7
+        with:
+          path: publishing-rehearsal/update-signing.txt
+          archive: false
+          if-no-files-found: error
