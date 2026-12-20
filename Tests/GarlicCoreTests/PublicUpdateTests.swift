@@ -249,12 +249,12 @@ final class PublicUpdateTests:XCTestCase {
             var changed=fields;changed[index]=value
             XCTAssertNil(PreparedPublicUpdate.parse(Data((changed.joined(separator:"\n")+"\n").utf8)))
         }
-        let request=try ActionsUpdateCheck.signedPromotionCheckRequest(runID:42,signature:signature,token:"synthetic-token")
+        let request=try ActionsUpdateCheck.signedPromotionCheckRequest(runID:42,signature:"",token:"synthetic-token")
         let body=try XCTUnwrap(JSONSerialization.jsonObject(with:try XCTUnwrap(request.httpBody)) as? [String:Any])
         XCTAssertEqual(body["ref"] as? String,"release-candidate")
         let inputs=try XCTUnwrap(body["inputs"] as? [String:String])
         XCTAssertEqual(inputs["promotion_check_run"],"42")
-        XCTAssertEqual(inputs["promotion_check_signature"],signature)
+        XCTAssertNil(inputs["promotion_check_signature"])
         XCTAssertEqual(inputs["release_type"],"none")
         XCTAssertNil(inputs["confirmation"])
         XCTAssertThrowsError(try ActionsUpdateCheck.signedPromotionCheckRequest(runID:42,signature:"bad",token:"synthetic-token"))
@@ -297,15 +297,15 @@ final class PublicUpdateTests:XCTestCase {
     func testSignedPromotionReceiptAndConfirmationAreExact()throws {
         let fields=["garlictransfer-ios-update-v1","jxzvyy/GarlicTransfer-ios","dev.garlictransfer.ios","v0.4.23","0.4.23","503","42",String(repeating:"b",count:40),"GarlicTransfer-iOS-0.4.23.ipa","1024",String(repeating:"a",count:64)]
         let prepared=try XCTUnwrap(PreparedPublicUpdate.parse(Data((fields.joined(separator:"\n")+"\n").utf8)))
-        let signature="qypH+jICf8tF503V74Z8BA1+3SmUHsv789C5GcVcYkkTlGjw9zYDN8wUw+3vzH1ohxuU9Dxu138BinDWnrBAAQ=="
-        let receipt:[String:Any]=["schema":1,"repository":"jxzvyy/GarlicTransfer-ios","check_run":"51","prepared_run":"42","source":prepared.source,"ipa_sha256":prepared.sha256,"signature":signature,"result":"signed-read-only-passed"]
+        let signature=""
+        let receipt:[String:Any]=["schema":2,"repository":"jxzvyy/GarlicTransfer-ios","check_run":"51","prepared_run":"42","source":prepared.source,"ipa_sha256":prepared.sha256,"result":"verified-read-only-passed"]
         func parse(_ row:[String:Any])throws->SignedPreparedPreflight? {
-            ActionsUpdateCheck.signedPromotionReceipt(try JSONSerialization.data(withJSONObject:row),prepared:prepared,signature:signature,checkRunID:51)
+            ActionsUpdateCheck.signedPromotionReceipt(try JSONSerialization.data(withJSONObject:row),prepared:prepared,signature:"",checkRunID:51)
         }
         let verified=try XCTUnwrap(parse(receipt))
         XCTAssertTrue(verified.matches(prepared,signature:signature))
         XCTAssertFalse(verified.matches(prepared,signature:"changed"))
-        for (key,value) in [("schema",2 as Any),("repository","other/repo"),("check_run","52"),("prepared_run","43"),("source",String(repeating:"c",count:40)),("ipa_sha256",String(repeating:"b",count:64)),("signature","other"),("result","unsigned")] {
+        for (key,value) in [("schema",1 as Any),("repository","other/repo"),("check_run","52"),("prepared_run","43"),("source",String(repeating:"c",count:40)),("ipa_sha256",String(repeating:"b",count:64)),("result","unsigned")] {
             var changed=receipt;changed[key]=value
             XCTAssertNil(try parse(changed))
         }
@@ -315,9 +315,32 @@ final class PublicUpdateTests:XCTestCase {
         let body=try XCTUnwrap(JSONSerialization.jsonObject(with:try XCTUnwrap(request.httpBody)) as? [String:Any])
         XCTAssertEqual(body["ref"] as? String,"main")
         let inputs=try XCTUnwrap(body["inputs"] as? [String:String])
-        XCTAssertEqual(inputs,["prepared_run":"42","confirmation":"PUBLISH "+prepared.sha256,"update_signature":signature])
+        XCTAssertEqual(inputs,["prepared_run":"42","confirmation":"PUBLISH "+prepared.sha256])
         XCTAssertThrowsError(try ActionsUpdateCheck.publicPromotionRequest(verified,confirmation:"PUBLISH "+String(repeating:"b",count:64),token:"synthetic-token"))
         XCTAssertThrowsError(try ActionsUpdateCheck.publicPromotionRequest(verified,confirmation:"publish "+prepared.sha256,token:"synthetic-token"))
+    }
+
+    func testPublicReleaseRequiresSourceMarkerAndChecksumMetadata()throws {
+        let source=String(repeating:"b",count:40)
+        let digest="sha256:"+String(repeating:"a",count:64)
+        let ipa="GarlicTransfer-iOS-0.4.30-b530.ipa"
+        let assets:[[String:Any]]=[
+            ["id":10,"name":ipa,"state":"uploaded","size":1024,"digest":digest],
+            ["id":11,"name":ipa+".sha256","state":"uploaded","size":100,
+             "label":"SHA-256 checksum (build 530, run 42)"]
+        ]
+        func data(_ body:String,assets:[[String:Any]]?=nil)throws->Data {
+            let release:[String:Any]=["tag_name":"v0.4.30","draft":false,"prerelease":false,
+                                      "body":body,"assets":assets ?? []]
+            return try JSONSerialization.data(withJSONObject:[release])
+        }
+        let validBody="Published\n<!-- garlic-source:\(source) -->"
+        let matching=try data(validBody,assets:assets)
+        XCTAssertEqual(try AppUpdateCheck.latestPublicBuild(matching,allowLegacyUnsigned:false,requireSourceMarker:true)?.version.build,530)
+        XCTAssertNil(try AppUpdateCheck.latestPublicBuild(data("Missing source marker",assets:assets),allowLegacyUnsigned:false,requireSourceMarker:true))
+        XCTAssertNil(try AppUpdateCheck.latestPublicBuild(data("<!-- garlic-source:\(source) -->\n<!-- garlic-source:\(source) -->",assets:assets),allowLegacyUnsigned:false,requireSourceMarker:true))
+        XCTAssertNil(try AppUpdateCheck.latestPublicBuild(data(validBody,assets:[assets[0]]),allowLegacyUnsigned:false,requireSourceMarker:true))
+        XCTAssertNil(try AppUpdateCheck.latestPublicBuild(data(validBody,assets:[assets[1]]),allowLegacyUnsigned:false,requireSourceMarker:true))
     }
 
     func testPublicPublishingPreviewRequest()throws {
