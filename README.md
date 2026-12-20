@@ -42,7 +42,7 @@
 | **Save processing** | Decrypt, encrypt and resign saves using authorized workers. |
 | **Save library** | Organize saves, import and export ZIPs, edit decrypted saves in Files and keep original backups. |
 | **PSN accounts** | Detect profiles, save account IDs and choose target accounts. |
-| **ReRegion · Experimental** | Prepare saves for different PPSA title IDs. |
+| **ReRegion** | Prepare saves for different PPSA title IDs. |
 | **Local JB Worker · Experimental** | Use a compatible jailbroken PS5 for save processing or transfer keys. |
 | **Personalization** | Custom skins, fonts, appearance and Privacy Mode. |
 | **Updates and activity** | Check for updates, manage your queue, view logs and access diagnostics. |
@@ -139,13 +139,13 @@ Review the destination title and account, then follow the PS5 prompts under **Se
 
 > **Important:** Uploads can overwrite or remove console saves. Keep backups and verify the result in-game before deleting any original files.
 
-## Experimental features
-
-### ReRegion
+## ReRegion
 
 Choose a decrypted save, destination PPSA title ID and target account. The app prepares a separate workspace and queues encryption while preserving the original save. The default method changes regional metadata and retains the source keystone. A destination sample or keystone may be supplied when needed.
 
 ReRegion compatibility varies by game. It does not guarantee conversion for every title.
+
+## Experimental features
 
 <details>
 <summary><strong>Local JB Worker — setup and compatibility</strong></summary>
