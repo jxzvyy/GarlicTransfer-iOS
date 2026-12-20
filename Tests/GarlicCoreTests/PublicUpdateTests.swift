@@ -6,8 +6,8 @@ final class PublicUpdateTests:XCTestCase {
     #if canImport(CryptoKit)
     func testPublicBuildRequiresSignatureForExactMetadata()throws {
         // Matches the OpenSSL fixture in test_UpdateSigning.py.
-        let encodedKey="MCowBQYDK2VwAyEAqpvzkqhIrvOXNwhSNGJiwNsWH4sRsUiZTRLMfq2XLuU="
-        let signature="pDLKax/ZqELCA9vaM2V1Dlw7rszYAWp8MpdEiYdZEBJlhshMGlnnCgbfvTJbtJhGn0kG8KxgIRVfQTcgzm0vBg=="
+        let encodedKey="MCowBQYDK2VwAyEAK3kc9SL3nKa+h9r/C10l8dhG/b/VnvHOhW0RN83DdK8="
+        let signature="qypH+jICf8tF503V74Z8BA1+3SmUHsv789C5GcVcYkkTlGjw9zYDN8wUw+3vzH1ohxuU9Dxu138BinDWnrBAAQ=="
         let keys=AppUpdateCheck.updateSigningKeys(Data((encodedKey+"\n").utf8))
         XCTAssertEqual(keys.count,1)
         XCTAssertTrue(AppUpdateCheck.updateSigningKeys(Data((encodedKey+"\n"+encodedKey).utf8)).isEmpty)
@@ -79,7 +79,7 @@ final class PublicUpdateTests:XCTestCase {
         XCTAssertNil(try ActionsUpdateCheck.changelogSourceSHA(Data("[]".utf8),version:"0.4.23",type:.stable))
     }
     func testDeveloperIdentityAuthorization()throws {
-        XCTAssertTrue(ActionsUpdateCheck.developerIdentityAllowed(login:"JXZ4Y",repositoryMetadata:nil))
+        XCTAssertTrue(ActionsUpdateCheck.developerIdentityAllowed(login:"JXZVYY",repositoryMetadata:nil))
         XCTAssertFalse(ActionsUpdateCheck.developerIdentityAllowed(login:"random-user",repositoryMetadata:nil))
         XCTAssertFalse(ActionsUpdateCheck.developerIdentityAllowed(login:"",repositoryMetadata:nil))
         func metadata(_ permissions:[String:Bool],repo:String="jxzvyy/GarlicTransfer-ios")throws->Data {
@@ -235,9 +235,9 @@ final class PublicUpdateTests:XCTestCase {
         XCTAssertEqual(prepared.metadata,data)
         XCTAssertEqual(prepared.runID,42)
         XCTAssertEqual(prepared.version.build,503)
-        let signature="pDLKax/ZqELCA9vaM2V1Dlw7rszYAWp8MpdEiYdZEBJlhshMGlnnCgbfvTJbtJhGn0kG8KxgIRVfQTcgzm0vBg=="
+        let signature="qypH+jICf8tF503V74Z8BA1+3SmUHsv789C5GcVcYkkTlGjw9zYDN8wUw+3vzH1ohxuU9Dxu138BinDWnrBAAQ=="
         #if canImport(CryptoKit)
-        let keys=AppUpdateCheck.updateSigningKeys(Data("MCowBQYDK2VwAyEAqpvzkqhIrvOXNwhSNGJiwNsWH4sRsUiZTRLMfq2XLuU=\n".utf8))
+        let keys=AppUpdateCheck.updateSigningKeys(Data("MCowBQYDK2VwAyEAK3kc9SL3nKa+h9r/C10l8dhG/b/VnvHOhW0RN83DdK8=\n".utf8))
         XCTAssertTrue(prepared.verifies(signature:signature,keys:keys))
         XCTAssertFalse(prepared.verifies(signature:signature,keys:[]))
         var changed=fields;changed[5]="504"
@@ -297,7 +297,7 @@ final class PublicUpdateTests:XCTestCase {
     func testSignedPromotionReceiptAndConfirmationAreExact()throws {
         let fields=["garlictransfer-ios-update-v1","jxzvyy/GarlicTransfer-ios","dev.garlictransfer.ios","v0.4.23","0.4.23","503","42",String(repeating:"b",count:40),"GarlicTransfer-iOS-0.4.23.ipa","1024",String(repeating:"a",count:64)]
         let prepared=try XCTUnwrap(PreparedPublicUpdate.parse(Data((fields.joined(separator:"\n")+"\n").utf8)))
-        let signature="pDLKax/ZqELCA9vaM2V1Dlw7rszYAWp8MpdEiYdZEBJlhshMGlnnCgbfvTJbtJhGn0kG8KxgIRVfQTcgzm0vBg=="
+        let signature="qypH+jICf8tF503V74Z8BA1+3SmUHsv789C5GcVcYkkTlGjw9zYDN8wUw+3vzH1ohxuU9Dxu138BinDWnrBAAQ=="
         let receipt:[String:Any]=["schema":1,"repository":"jxzvyy/GarlicTransfer-ios","check_run":"51","prepared_run":"42","source":prepared.source,"ipa_sha256":prepared.sha256,"signature":signature,"result":"signed-read-only-passed"]
         func parse(_ row:[String:Any])throws->SignedPreparedPreflight? {
             ActionsUpdateCheck.signedPromotionReceipt(try JSONSerialization.data(withJSONObject:row),prepared:prepared,signature:signature,checkRunID:51)
