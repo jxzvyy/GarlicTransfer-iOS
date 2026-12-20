@@ -279,7 +279,7 @@ public final class WorkerClient: @unchecked Sendable {
     // local worker / native transfer ceilings independent.
     public static let maxRemoteInput = 11_000_000_000
     static let jobStatusLimit=1024*1024
-    public static let chunkSize = 10 * 1024 * 1024
+    public static let chunkSize = 80 * 1024 * 1024
     static func resultFitsLimit(written:Int64,expected:Int64)->Bool {
         written<=Int64(maxRemoteInput) && expected<=Int64(maxRemoteInput)
     }

@@ -69,6 +69,8 @@ final class WorkerTests: XCTestCase {
         XCTAssertGreaterThan(body.count, WorkerClient.maxInput)
     }
     func testMemoryBudgetAndChunkedBody()throws {
+        XCTAssertEqual(WorkerClient.chunkSize, 80 * 1024 * 1024)
+        XCTAssertEqual((WorkerClient.maxRemoteInput + WorkerClient.chunkSize - 1) / WorkerClient.chunkSize, 132)
         let mib=1024*1024
         XCTAssertEqual(SaveInputBudget.bufferedLimit(ceiling:128*mib,available:64*mib),0)
         XCTAssertEqual(SaveInputBudget.bufferedLimit(ceiling:128*mib,available:576*mib),64*mib)
