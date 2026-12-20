@@ -1,4 +1,4 @@
-"""Canonical public update metadata and OpenSSL Ed25519 verification."""
+"""Canonical release metadata, with legacy Ed25519 verification utilities."""
 import base64
 import io
 import re
@@ -10,7 +10,7 @@ from pathlib import Path
 from IPADistribution import BUNDLE, require
 
 KEYS = Path("App/Resources/UpdateSigningKeys.txt")
-METADATA = "update-signing.txt"
+METADATA = "prepared-update.txt"
 ED25519_PREFIX = bytes.fromhex("302a300506032b6570032100")
 
 
