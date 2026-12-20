@@ -121,6 +121,8 @@ Import supported files or select existing saves, choose the target PSN account w
 
 Compatible GarlicSaves jobs batch automatically, with up to 20 saves per batch. 
 
+The remote input ceiling is 11 GB and the individual PS5 save ceiling is 4 GB (decimal units). Classic ZIP archives remain limited to less than 4 GiB; memory, storage and server restrictions may impose lower limits.
+
 #### Hosted queue
 
 GarlicSaves processing availability depends on server capacity and your account access.
@@ -133,7 +135,7 @@ See the [PS5 firmware and network requirements](#installation) before transferri
 
 Open **Upload Saves** and select compatible encrypted or resigned saves for the target account, or eligible original backups from the same download session.
 
-You can also import raw encrypted PS5 images or encrypted ZIPs directly (up to 80 MiB per image). Direct imports preserve the encrypted data but do not verify the account or title or resign the saves. Confirm ownership and compatibility before uploading.
+You can also import raw encrypted PS5 images or encrypted ZIPs directly (up to 4 GB per image). Direct imports preserve the encrypted data but do not verify the account or title or resign the saves. Confirm ownership and compatibility before uploading.
 
 Review the destination title and account, then follow the PS5 prompts under **Settings → System → System Software → Data Transfer**. Keep GarlicTransfer open until the transfer finishes.
 

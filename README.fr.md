@@ -126,10 +126,12 @@ Les tâches GarlicSaves compatibles sont regroupées automatiquement, jusqu'à 2
 
 | Limites de traitement | Maximum |
 | --- | --- |
-| Entrée du traitement distant | 1 Gio |
+| Entrée du traitement distant | 11 Go |
 | Entrée du worker JB local | 80 Mio |
 
 Les entrées distantes supérieures à 80 Mio utilisent un envoi par blocs. Les serveurs peuvent imposer des limites inférieures.
+
+La limite des entrées distantes est de 11 Go et celle de chaque sauvegarde PS5 de 4 Go (unités décimales). Les ZIP classiques restent limités à moins de 4 Gio ; la mémoire, le stockage et le serveur peuvent imposer des limites inférieures.
 
 #### File de traitement distante
 
@@ -143,7 +145,7 @@ Consultez les [conditions de micrologiciel et de réseau](#installation) avant l
 
 Ouvrez **Upload Saves** et choisissez les sauvegardes chiffrées ou réattribuées compatibles avec le compte de destination, ou les copies originales admissibles de la même session de téléchargement.
 
-Vous pouvez également importer directement des images PS5 chiffrées ou des ZIP chiffrés (jusqu'à 80 Mio par image). L'importation directe conserve les données chiffrées, mais ne vérifie ni le compte ni le titre et ne réattribue pas les sauvegardes. Vérifiez la propriété et la compatibilité avant l'envoi.
+Vous pouvez également importer directement des images PS5 chiffrées ou des ZIP chiffrés (jusqu'à 4 Go par image). L'importation directe conserve les données chiffrées, mais ne vérifie ni le compte ni le titre et ne réattribue pas les sauvegardes. Vérifiez la propriété et la compatibilité avant l'envoi.
 
 Vérifiez le titre et le compte de destination, puis suivez les instructions de la PS5 dans **Settings → System → System Software → Data Transfer**. Gardez GarlicTransfer ouvert jusqu'à la fin du transfert.
 

@@ -126,10 +126,12 @@ Los trabajos compatibles de GarlicSaves se agrupan automáticamente, con un máx
 
 | Límites de procesamiento | Máximo |
 | --- | --- |
-| Entrada de procesamiento remoto | 1 GiB |
+| Entrada de procesamiento remoto | 11 GB |
 | Entrada del trabajador JB local | 80 MiB |
 
 Las entradas remotas mayores de 80 MiB utilizan subidas por partes. Los servidores pueden aplicar límites inferiores.
+
+El límite de entrada remota es de 11 GB y el de cada partida PS5 es de 4 GB (unidades decimales). Los ZIP clásicos siguen limitados a menos de 4 GiB; la memoria, el almacenamiento y el servidor pueden imponer límites inferiores.
 
 #### Cola remota
 
@@ -143,7 +145,7 @@ Consulta los [requisitos de firmware y red](#installation) antes de transferir.
 
 Abre **Upload Saves** y selecciona partidas cifradas o reasignadas compatibles con la cuenta de destino, o copias originales aptas de la misma sesión de descarga.
 
-También puedes importar imágenes PS5 cifradas o archivos ZIP cifrados directamente (hasta 80 MiB por imagen). La importación directa conserva los datos cifrados, pero no comprueba la cuenta ni el título ni reasigna las partidas. Confirma la propiedad y la compatibilidad antes de subirlas.
+También puedes importar imágenes PS5 cifradas o archivos ZIP cifrados directamente (hasta 4 GB por imagen). La importación directa conserva los datos cifrados, pero no comprueba la cuenta ni el título ni reasigna las partidas. Confirma la propiedad y la compatibilidad antes de subirlas.
 
 Comprueba el título y la cuenta de destino y sigue las instrucciones de PS5 en **Settings → System → System Software → Data Transfer**. Mantén GarlicTransfer abierto hasta terminar.
 
