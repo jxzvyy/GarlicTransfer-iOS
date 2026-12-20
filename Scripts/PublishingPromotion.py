@@ -22,7 +22,7 @@ from pathlib import Path
 from IPADistribution import require
 from PublishingPreview import VERSION, ENTRY, gh, public_ipa_name, readme_with_history
 from PublishingRehearsal import SOURCES, asset_snapshot, file_record, old_asset_names, package_files, tag_ref
-from UpdateSigning import METADATA, configured_keys, ipa_keys, metadata as update_metadata, verify as verify_update_signature
+from UpdateSigning import METADATA, metadata as update_metadata
 
 REPO = "jxzvyy/GarlicTransfer-ios"
 MAX_IPA = 128 * 1024 * 1024
@@ -98,7 +98,7 @@ def load_prepared(run_id, fetch=gh, fetch_bytes=download_archive):
             and type(m["size"]) is int and 0 < m["size"] <= MAX_IPA
             and type(m["update_readme"]) is bool and COMMIT.fullmatch(m["readme_sha"])
             and m.get("failure_cases", 0) > 5, "Invalid rehearsal manifest")
-    require(report.get(METADATA) == update_metadata(m), "Prepared update signing metadata mismatch")
+    require(report.get(METADATA) == update_metadata(m), "Prepared update metadata mismatch")
     description, readme = report["release-description.md"], report["README.md"]
     require(sha(description) == m["description_sha256"] and sha(readme) == m["readme_result_sha256"],
             "Prepared changelog or README digest mismatch")
@@ -233,7 +233,7 @@ class GitHubRelease:
                      "make_latest": "false" if pre else "true"})
 
 class Promotion:
-    def __init__(self, transport, manifest, files, description, readme, signature=""):
+    def __init__(self, transport, manifest, files, description, readme):
         self.t, self.m, self.files, self.readme = transport, manifest, files, readme
         self.tag, self.name, self.run = manifest["tag"], manifest["ipa"], manifest["source_run_id"]
         self.pre = manifest["kind"] == "prerelease"
@@ -241,8 +241,6 @@ class Promotion:
         self.baseline = self.old["assets"]
         self.title = f"GarlicTransfer iOS {manifest['version']}" + (" - Prerelease" if self.pre else "")
         self.body = description.rstrip() + f"\n\n<!-- garlic-promotion-run:{self.run} -->\n"
-        if signature:
-            self.body += f"<!-- garlic-update-signature:{signature} -->\n"
         self.ref = self.old["tag_ref"] or {"type": "commit", "sha": manifest["source_sha"]}
         self.remove = old_asset_names([dict(a, name=n) for n,a in self.baseline.items()],
                                       manifest["version"], manifest["build"], self.name)
@@ -372,7 +370,6 @@ def main():
     run = os.environ["PREPARED_RUN"]
     m,files,description,readme = load_prepared(run)
     live = os.environ.get("PROMOTION_MODE") == "live"
-    signature = os.environ.get("UPDATE_SIGNATURE", "")
     if live:
         require(os.environ.get("GITHUB_REF") == "refs/heads/main" and os.environ.get("PROMOTION_ENABLED") == "true"
                 and os.environ.get("PROMOTION_CONFIRMATION") == "PUBLISH " + m["sha256"],
@@ -381,25 +378,21 @@ def main():
         require(COMMIT.fullmatch(head),"Invalid main source")
         comparison = gh(f"repos/{REPO}/compare/{m['source_sha']}...{head}")
         require(comparison["status"] in ("ahead","identical"),"Prepared source must be contained in main")
-    if live or signature:
-        verify_update_signature(m, signature, configured_keys() & ipa_keys(files[m["ipa"]][0]))
     store = GitHubRelease(writable=live)
-    transaction = Promotion(store,m,files,description,readme,signature)
+    transaction = Promotion(store,m,files,description,readme)
     transaction.state()
     if live:
         transaction.promote()
         status = "Public promotion verified"
     else:
-        status = "Promotion preflight passed - no writes" + (" (signature verified)" if signature else " (unsigned rehearsal)")
-    if not live and signature:
-        # Machine-readable evidence for the exact successful signed check.
-        # This is public metadata only and is never a live approval.
+        status = "Promotion preflight passed - no writes"
+    if not live:
+        # Immutable SHA-256, source SHA and run binding; no private signing key.
         check_run = os.environ["GITHUB_RUN_ID"]
-        require(numbered(check_run) and check_run != run, "Invalid signed check run")
-        receipt = {"schema": 1, "repository": REPO, "check_run": check_run,
+        require(numbered(check_run) and check_run != run, "Invalid preflight run")
+        receipt = {"schema": 2, "repository": REPO, "check_run": check_run,
                    "prepared_run": run, "source": m["source_sha"],
-                   "ipa_sha256": m["sha256"], "signature": signature,
-                   "result": "signed-read-only-passed"}
+                   "ipa_sha256": m["sha256"], "result": "verified-read-only-passed"}
         Path("promotion-preflight.json").write_text(
             json.dumps(receipt, sort_keys=True, separators=(",", ":")) + "\n", encoding="utf-8")
     with open(os.environ["GITHUB_STEP_SUMMARY"],"a",encoding="utf-8") as f:
