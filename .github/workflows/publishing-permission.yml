@@ -1,0 +1,15 @@
+name: Publishing Permission Check
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  permission-check:
+    if: ${{ false }}
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Permission verification only
+        run: ':'
