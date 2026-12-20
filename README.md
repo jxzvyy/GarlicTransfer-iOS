@@ -44,7 +44,7 @@
 | **PSN accounts** | Detect profiles, save account IDs and choose target accounts. |
 | **ReRegion** | Prepare saves for different PPSA title IDs. |
 | **Local JB Worker · Experimental** | Use a compatible jailbroken PS5 for save processing or transfer keys. |
-| **Personalization** | Custom skins, fonts, appearance and Privacy Mode. |
+| **Personalization** | Custom skins, fonts, appearance, app icons and Privacy Mode. Choose Christmas Garlic, Angel Garlic or Enhanced Garlic in App Icon. The seasonal default is Christmas Garlic from December 1–25 and Angel Garlic otherwise. |
 | **Updates and activity** | Check for updates, manage your queue, view logs and access diagnostics. |
 
 ## Installation

@@ -18,6 +18,12 @@ class AppIconTests(unittest.TestCase):
         verify(self.info, self.files.__getitem__)
         self.assertEqual(prepare(self.info), self.info)
 
+    def test_prepare_removes_obsolete_alternate_declarations(self):
+        self.info["CFBundleIcons"]["CFBundleAlternateIcons"]["RetiredIcon"] = {}
+        with self.assertRaisesRegex(ValueError, "Unexpected alternate"):
+            verify(self.info, self.files.__getitem__)
+        verify(prepare(self.info), self.files.__getitem__)
+
     def test_restore_standard_pngs_after_xcode_compression(self):
         with tempfile.TemporaryDirectory() as tmp:
             source, app = Path(tmp) / "source", Path(tmp) / "app"
@@ -38,14 +44,14 @@ class AppIconTests(unittest.TestCase):
             for name, data in self.files.items():
                 (source / name).write_bytes(data)
                 (app / name).write_bytes(b"original")
-            (source / "GarlicClassic60@3x.png").write_bytes(b"invalid")
+            (source / "GarlicChristmas60@3x.png").write_bytes(b"invalid")
             with self.assertRaisesRegex(ValueError, "Missing or invalid PNG"):
                 install_standard_pngs(app, source, self.info)
             for name in self.files:
                 self.assertEqual((app / name).read_bytes(), b"original")
 
     def test_reject_missing_alternate_file(self):
-        del self.files["GarlicClassic60@3x.png"]
+        del self.files["GarlicChristmas60@3x.png"]
         with self.assertRaises(KeyError):
             verify(self.info, self.files.__getitem__)
 
@@ -60,7 +66,7 @@ class AppIconTests(unittest.TestCase):
             verify(self.info, self.files.__getitem__)
 
     def test_reject_wrong_size(self):
-        self.files["GarlicClassic60@3x.png"] = self.files["GarlicClassic60@2x.png"]
+        self.files["GarlicChristmas60@3x.png"] = self.files["GarlicChristmas60@2x.png"]
         with self.assertRaisesRegex(ValueError, "Wrong dimensions"):
             verify(self.info, self.files.__getitem__)
 

@@ -89,7 +89,7 @@ def source(path, info, privacy, permissions, repo, revision, date=None):
     require(info["CFBundleIdentifier"] == BUNDLE, "Unexpected bundle identifier")
     require(path.name in (f"GarlicTransfer-iOS-{version}.ipa", f"GarlicTransfer-iOS-{version}-b{build}.ipa"), "Unexpected IPA filename")
     site = f"https://github.com/{repo}"
-    icon = f"https://raw.githubusercontent.com/{repo}/{revision}/Branding/WindowsIcon.png"
+    icon = f"https://raw.githubusercontent.com/{repo}/{revision}/Branding/AngelGarlic.png"
     date = date or datetime.datetime.now(datetime.timezone.utc).date().isoformat()
     entry = {
         "version": version, "buildVersion": build, "date": date,

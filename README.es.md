@@ -45,7 +45,7 @@
 | **Cuentas PSN** | Detecta perfiles, guarda identificadores de cuenta y selecciona la cuenta de destino. |
 | **ReRegion** | Prepara partidas para diferentes identificadores de título PPSA. |
 | **Trabajador JB local (experimental)** | Utiliza una PS5 compatible con jailbreak para procesar partidas o conseguir claves de transferencia. |
-| **Personalización** | Skins, fuentes, apariencia y modo de privacidad. |
+| **Personalización** | Skins, fuentes, apariencia, iconos de la app y modo de privacidad. Elige Ajo navideño, Ajo ángel o Ajo mejorado. El icono predeterminado es el navideño del 1 al 25 de diciembre y el ángel el resto del año. |
 | **Actualizaciones y actividad** | Comprueba actualizaciones, administra la cola y consulta registros y diagnósticos. |
 
 <a id="installation"></a>

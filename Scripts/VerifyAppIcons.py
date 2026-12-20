@@ -7,7 +7,7 @@ import struct
 import zipfile
 
 SIZES = {"60@2x": 120, "60@3x": 180, "76@2x~ipad": 152, "83_5@2x~ipad": 167}
-ALTERNATES = {"ClassicIcon": "GarlicClassic", "EnhancedIcon": "GarlicEnhanced"}
+ALTERNATES = {"ChristmasIcon": "GarlicChristmas", "EnhancedIcon": "GarlicEnhanced"}
 PREFIXES = ("GarlicAngel", *ALTERNATES.values())
 PNG = b"\x89PNG\r\n\x1a\n"
 
@@ -34,8 +34,7 @@ def prepare(info):
         primary.update(entry("GarlicAngel", ipad))
         primary["CFBundleIconName"] = "AppIcon"
         icons["CFBundlePrimaryIcon"] = primary
-        for name, prefix in ALTERNATES.items():
-            icons.setdefault("CFBundleAlternateIcons", {})[name] = entry(prefix, ipad)
+        icons["CFBundleAlternateIcons"] = {name: entry(prefix, ipad) for name, prefix in ALTERNATES.items()}
     return info
 
 
@@ -46,6 +45,8 @@ def verify(info, read):
         require(primary.get("CFBundleIconName") == "AppIcon", "Missing primary asset name")
         require(primary.get("CFBundleIconFiles") == entry("GarlicAngel", ipad)["CFBundleIconFiles"],
                 "Invalid primary icon filenames for " + key)
+        require(not (set(icons["CFBundleAlternateIcons"]) - set(ALTERNATES)),
+                "Unexpected alternate icon declaration for " + key)
         for name, prefix in ALTERNATES.items():
             alternate = icons["CFBundleAlternateIcons"][name]
             require(alternate == entry(prefix, ipad), "Invalid alternate icon entry for " + key + ": " + name)

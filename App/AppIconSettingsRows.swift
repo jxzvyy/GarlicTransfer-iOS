@@ -1,5 +1,6 @@
 import SwiftUI
 import UIKit
+import GarlicCore
 
 /// Prefer the system-reported icon. Retain an explicitly accepted request
 /// when the system property is stale, with an honest verification notice.
@@ -8,7 +9,8 @@ struct AppIconSettingsView: View {
     @Environment(\.scenePhase) private var scenePhase
     @State private var installedName: String?
     @AppStorage("pendingAcceptedAppIcon") private var acceptedRequest=""
-    @State private var changing = false
+    @ObservedObject private var controller = SeasonalAppIconController.shared
+    private var changing: Bool { controller.changing }
     @State private var supported = false
     @State private var showError = false
     @State private var failure: Failure = .unsupported
@@ -27,9 +29,11 @@ struct AppIconSettingsView: View {
     var body: some View {
         List {
             Section {
-                iconRow("Angel Garlic", preview: "AngelIconPreview", name: nil, isDefault: true)
-                iconRow("Enhanced Garlic", preview: "EnhancedIconPreview", name: "EnhancedIcon")
-                iconRow("Classic Garlic", preview: "ClassicIconPreview", name: "ClassicIcon")
+                iconRow("Christmas Garlic", preview: "ChristmasIconPreview", name: SeasonalAppIcon.christmas,
+                        isDefault: SeasonalAppIcon.defaultName() == SeasonalAppIcon.christmas)
+                iconRow("Angel Garlic", preview: "AngelIconPreview", name: nil,
+                        isDefault: SeasonalAppIcon.defaultName() == nil)
+                iconRow("Enhanced Garlic", preview: "EnhancedIconPreview", name: SeasonalAppIcon.enhanced)
                 if changing {
                     HStack {
                         ProgressView()
@@ -56,6 +60,7 @@ struct AppIconSettingsView: View {
                 verificationTask?.cancel()
             }
         }
+        .onChange(of: acceptedRequest) { _, _ in refresh(); scheduleVerification() }
         .onDisappear { verificationTask?.cancel() }
         .alert("Unable to change app icon", isPresented: $showError) {
             Button("OK", role: .cancel) {}
@@ -106,6 +111,10 @@ struct AppIconSettingsView: View {
         let app = UIApplication.shared
         installedName = app.alternateIconName
         supported = app.supportsAlternateIcons
+        if !acceptedRequest.isEmpty, acceptedRequest != "default", !SeasonalAppIcon.isAvailable(acceptedRequest) {
+            acceptedRequest = ""
+            pendingCheck = nil
+        }
         if !acceptedRequest.isEmpty,
            installedName == (acceptedRequest=="default" ? nil : acceptedRequest) {
             pendingCheck=nil
@@ -140,25 +149,15 @@ struct AppIconSettingsView: View {
             showError = true
             return
         }
-        let displayedName=acceptedRequest.isEmpty ? installedName : (acceptedRequest=="default" ? nil : acceptedRequest)
-        guard name != displayedName || !acceptedRequest.isEmpty else { return }
         verificationTask?.cancel()
         pendingCheck = nil
-        changing = true
-        UIApplication.shared.setAlternateIconName(name) { error in
-            DispatchQueue.main.async {
-                changing = false
-                if let error = error as NSError? {
-                    failure = .system("\(error.localizedDescription) (\(error.domain): \(error.code))")
-                    showError = true
-                    refresh()
-                } else {
-                    acceptedRequest=name ?? "default"
-                    pendingCheck = IconRequest(name: name)
-                    refresh()
-                    scheduleVerification()
-                }
+        controller.select(name) { error in
+            if let error = error as NSError? {
+                failure = .system("\(error.localizedDescription) (\(error.domain): \(error.code))")
+                showError = true
             }
+            refresh()
+            scheduleVerification()
         }
     }
 }

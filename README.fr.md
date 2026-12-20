@@ -45,7 +45,7 @@
 | **Comptes PSN** | Détecter les profils, enregistrer les identifiants de compte et choisir le compte de destination. |
 | **ReRegion** | Préparer les sauvegardes pour différents identifiants de titre PPSA. |
 | **Worker JB local (expérimental)** | Utiliser une PS5 jailbreakée compatible pour traiter les sauvegardes ou obtenir des clés de transfert. |
-| **Personnalisation** | Skins, polices, apparence et mode Confidentialité. |
+| **Personnalisation** | Skins, polices, apparence, icônes de l’application et mode Confidentialité. Choisissez Ail de Noël, Ail ange ou Ail amélioré. L’icône par défaut est celle de Noël du 1er au 25 décembre, puis celle de l’ange le reste de l’année. |
 | **Mises à jour et activité** | Rechercher des mises à jour, gérer la file et consulter les journaux et diagnostics. |
 
 <a id="installation"></a>

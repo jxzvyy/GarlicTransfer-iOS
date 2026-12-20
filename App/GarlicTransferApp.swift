@@ -3430,6 +3430,7 @@ struct Item: Codable, QueueSubmissionEntry {
         WindowGroup {
             ContentView(model:model)
                 .modifier(IPadTextScaling())
+                .modifier(SeasonalAppIconModifier())
                 .preferredColorScheme(model.appearanceMode.preferredScheme)
                 .environment(\.locale,model.uiLocale)
         }

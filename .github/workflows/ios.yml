@@ -169,6 +169,7 @@ jobs:
             test -s "helper/$file"
             cp "helper/$file" "$app/$file"
           done
+          python3 Scripts/VerifyAppIcons.py --prepare-app "$app"
           while IFS= read -r -d '' nested; do
             codesign --force --sign - --timestamp=none "$nested"
           done < <(find "$app" -depth -type d \( -name '*.framework' -o -name '*.appex' \) -print0)
@@ -177,6 +178,7 @@ jobs:
           mkdir -p ipa source "$RUNNER_TEMP/GarlicPackage/Payload"
           ditto "$app" "$RUNNER_TEMP/GarlicPackage/Payload/GarlicTransferIOS.app"
           (cd "$RUNNER_TEMP/GarlicPackage" && zip -q -X -r "$GITHUB_WORKSPACE/ipa/GarlicTransfer-iOS-$VERSION-b$BUILD.ipa" Payload)
+          python3 Scripts/VerifyAppIcons.py --ipa "ipa/GarlicTransfer-iOS-$VERSION-b$BUILD.ipa"
           cp "ipa/GarlicTransfer-iOS-$VERSION-b$BUILD.ipa" "ipa/GarlicTransfer-iOS-$VERSION.ipa"
           python3 Scripts/IPADistribution.py "ipa/GarlicTransfer-iOS-$VERSION-b$BUILD.ipa" \
             --version "$VERSION" --build "$BUILD" \

@@ -45,7 +45,7 @@
 | **Contas PSN** | Detecte perfis, salve IDs de conta e escolha a conta de destino. |
 | **ReRegion** | Prepare saves para IDs de título PPSA diferentes. |
 | **Worker JB local (experimental)** | Use um PS5 desbloqueado compatível para processar saves ou obter chaves de transferência. |
-| **Personalização** | Skins, fontes, aparência e modo de privacidade. |
+| **Personalização** | Skins, fontes, aparência, ícones do app e modo de privacidade. Escolha Alho de Natal, Alho anjo ou Alho aprimorado. O ícone padrão é o de Natal de 1 a 25 de dezembro e o de anjo no restante do ano. |
 | **Atualizações e atividade** | Verifique atualizações, gerencie a fila, consulte logs e diagnósticos. |
 
 <a id="installation"></a>
