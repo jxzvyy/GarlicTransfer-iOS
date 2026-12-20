@@ -24,7 +24,7 @@ from PublishingPreview import VERSION, ENTRY, gh, public_ipa_name, readme_with_h
 from PublishingRehearsal import SOURCES, asset_snapshot, file_record, old_asset_names, package_files, tag_ref
 from UpdateSigning import METADATA, metadata as update_metadata
 
-REPO = "jxzvyy/GarlicTransfer-ios"
+REPO = "jxzvyy/GarlicTransfer-iOS"
 MAX_IPA = 128 * 1024 * 1024
 SHA = re.compile(r"[a-f0-9]{64}")
 COMMIT = re.compile(r"[a-f0-9]{40}")
