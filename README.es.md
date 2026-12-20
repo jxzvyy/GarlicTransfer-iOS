@@ -31,7 +31,7 @@
 <p align="center">
   <a href="#installation">Instalación</a> · <a href="#features">Funciones</a> · <a href="#getting-started">Primeros pasos</a> · <a href="#credits">Créditos</a>
   <br>
-  <sub>Idioma: <a href="README.md">English</a> · <a href="README.es.md">Español</a> · <a href="README.fr.md">Français</a> · <a href="README.pt-BR.md">Português (Brasil)</a> · <a href="README.zh-CN.md">简体中文</a></sub>
+  <sub><a href="README.md">English</a> · <a href="README.es.md">Español</a> · <a href="README.fr.md">Français</a> · <a href="README.pt-BR.md">Português (Brasil)</a> · <a href="README.zh-CN.md">简体中文</a></sub>
 </p>
 
 <a id="features"></a>
