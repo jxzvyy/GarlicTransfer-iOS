@@ -1,6 +1,6 @@
 # GarlicTransfer iOS — Maintainer release operations
 
-Release source: `jxzvyy/GarlicTransfer-ios`.
+Release source: `jxzvyy/GarlicTransfer-iOS`.
 
 The application includes **Updates → Developer updates → Public publishing**, where the authorized maintainer selects the **release type, version, build number and release notes**. The app dispatches the corresponding GitHub Actions workflow, tracks progress, and verifies the resulting IPA. Version and build do not have to be edited in `project.yml` for each publication.
 
