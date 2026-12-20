@@ -108,7 +108,7 @@ jobs:
       - name: Build verified personal helper
         run: |
           sudo apt-get update
-          sudo apt-get install -y clang-19 llvm-19 llvm-19-tools libclang-19-dev curl unzip file make
+          sudo apt-get install -y clang-19 llvm-19 llvm-19-tools lld-19 libclang-19-dev curl unzip file make
           bash Scripts/BuildRenamedLocalHelper.sh "$GITHUB_WORKSPACE/helper"
       - uses: actions/upload-artifact@v7
         with:
