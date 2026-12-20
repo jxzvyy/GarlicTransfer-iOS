@@ -11,10 +11,6 @@ on:
         description: Exact confirmation, PUBLISH followed by IPA SHA-256
         type: string
         required: true
-      update_signature:
-        description: Base64 Ed25519 signature of prepared update-signing.txt
-        type: string
-        required: true
 
 permissions:
   contents: write
@@ -38,12 +34,11 @@ jobs:
         run: |
           test "$PROMOTION_ENABLED" = true
           [[ "$CONFIRMATION" =~ ^PUBLISH\ [a-f0-9]{64}$ ]]
-      - name: Promote exact signed and approved IPA
+      - name: Promote exact verified and approved IPA
         env:
           GH_TOKEN: ${{ github.token }}
           PREPARED_RUN: ${{ inputs.prepared_run }}
           PROMOTION_CONFIRMATION: ${{ inputs.confirmation }}
-          UPDATE_SIGNATURE: ${{ inputs.update_signature }}
           PROMOTION_MODE: live
           PROMOTION_ENABLED: ${{ vars.ENABLE_PUBLIC_PROMOTION }}
         run: python3 Scripts/PublishingPromotion.py
