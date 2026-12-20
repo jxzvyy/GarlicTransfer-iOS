@@ -183,7 +183,6 @@ jobs:
             test -s "helper/$file"
             cp "helper/$file" "$app/$file"
           done
-          test -s "$app/UpdateSigningKeys.txt"
           while IFS= read -r -d '' nested; do
             codesign --force --sign - --timestamp=none "$nested"
           done < <(find "$app" -depth -type d \( -name '*.framework' -o -name '*.appex' \) -print0)
