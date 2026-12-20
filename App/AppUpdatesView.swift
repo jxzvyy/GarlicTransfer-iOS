@@ -68,7 +68,7 @@ private enum PublicPromotionJournal {
         }
         let attempt=try JSONDecoder().decode(PublicPromotionAttempt.self,from:Data(contentsOf:file))
         guard let prepared=attempt.prepared,attempt.checkRunID>0,attempt.checkRunID != prepared.runID,
-              prepared.verifiesWithBundledKeys(signature:attempt.signature),
+              attempt.signature.isEmpty,
               attempt.workflowRunID.map({$0>0 && $0 != prepared.runID && $0 != attempt.checkRunID}) ?? !attempt.verified else{
             throw WorkerError.invalid("Previous publication must be reconciled in GitHub Actions.")
         }
@@ -219,7 +219,7 @@ private enum PublicPromotionJournal {
     }
     func invalidatePreparedApproval() {
         signedPreflight=nil;approvedPreflight=nil
-        if ["Signed promotion preflight passed. Nothing was published.","Exact tested IPA approved."].contains(publishMessage) {publishMessage=""}
+        if ["Release preflight passed. Nothing was published.","Exact tested IPA approved."].contains(publishMessage) {publishMessage=""}
     }
     @Published private(set) var publishMessage=""
     private var permissionTask:Task<Void,Never>?
@@ -376,9 +376,7 @@ private enum PublicPromotionJournal {
     func verifyPreparedUpdate(_ prepared:PreparedPublicUpdate,signature:String) {
         guard !busy,developerAccessGranted,canPublish,preparedUpdate==prepared,
               let token=UpdateTokenStore.load(),permissionFingerprint==Data(SHA256.hash(data:Data(token.utf8))) else{return}
-        guard prepared.verifiesWithBundledKeys(signature:signature) else {
-            publishMessage="Invalid update signature.";return
-        }
+        guard signature.isEmpty else {publishMessage="Obsolete signing input is not supported.";return}
         invalidatePreparedApproval();publishing=true;publishMessage="";publishingRunID=nil
         let generation=readGeneration
         Task { [weak self] in
@@ -392,7 +390,7 @@ private enum PublicPromotionJournal {
                 let result=try await ActionsUpdateCheck.signedPromotionResult(prepared:prepared,signature:signature,checkRunID:run,token:token)
                 guard self.preparedUpdate==prepared,self.developerAccessGranted,self.readGeneration==generation,UpdateTokenStore.load()==token else{return}
                 self.signedPreflight=result
-                self.publishMessage="Signed promotion preflight passed. Nothing was published."
+                self.publishMessage="Release preflight passed. Nothing was published."
             } catch {
                 self.publishMessage=error is WorkerError ? error.localizedDescription : "Could not confirm the release request. Check GitHub Actions before retrying."
             }
@@ -1118,32 +1116,16 @@ private enum PublicPromotionJournal {
 }
 
 
-private struct UpdateSigningDocument:FileDocument {
-    static var readableContentTypes:[UTType] { [.plainText] }
-    let data:Data
-    init(data:Data){self.data=data}
-    init(configuration:ReadConfiguration)throws {
-        guard let data=configuration.file.regularFileContents,data.count<=4096 else{throw WorkerError.invalid("Invalid prepared IPA metadata.")}
-        self.data=data
-    }
-    func fileWrapper(configuration:WriteConfiguration)throws->FileWrapper {FileWrapper(regularFileWithContents:data)}
-}
-
 @MainActor private struct PreparedPublishingControls:View {
     @ObservedObject var monitor:UpdateMonitor
     @State private var runInput=""
-    @State private var signature=""
     @State private var confirmTestedIPA=false
     @State private var publicationConfirmation=""
     @State private var confirmLivePublication=false
-    @State private var exporting=false
-    @State private var exportError=false
-    @State private var document=UpdateSigningDocument(data:Data())
     private var runID:Int64? {
         guard let run=Int64(runInput),run>0,String(run)==runInput else{return nil}
         return run
     }
-    private var cleanSignature:String {signature.trimmingCharacters(in:.whitespacesAndNewlines)}
     var body:some View {
         Group {
             Text("Prepared release").garlicFont(.headline)
@@ -1160,7 +1142,7 @@ private struct UpdateSigningDocument:FileDocument {
                 .keyboardType(.numberPad).autocorrectionDisabled().disabled(monitor.busy)
             Button {
                 guard let runID else{return}
-                signature="";monitor.loadPreparedUpdate(runID:runID)
+                monitor.loadPreparedUpdate(runID:runID)
             } label:{Label("Load prepared IPA",systemImage:"shippingbox")}
                 .disabled(monitor.busy || runID==nil)
             if let prepared=monitor.preparedUpdate,prepared.runID==runID {
@@ -1179,21 +1161,13 @@ private struct UpdateSigningDocument:FileDocument {
                     if let fraction=monitor.downloadProgress {ProgressView(value:fraction)} else {ProgressView()}
                     Button("Cancel download"){monitor.cancelDownload()}
                 }
+                Text("Verify the prepared run and test the exact downloaded IPA before approval. No private release signing key is required.").garlicFont(.caption).foregroundStyle(.secondary)
                 Button {
-                    document=UpdateSigningDocument(data:prepared.metadata)
-                    exportError=false;exporting=true
-                } label:{Label("Export signing file",systemImage:"square.and.arrow.up")}
+                    monitor.verifyPreparedUpdate(prepared,signature:"")
+                } label:{Label("Verify release preflight",systemImage:"checkmark.shield")}
                     .disabled(monitor.busy)
-                if exportError {Text("Could not export signing file.").foregroundStyle(.red)}
-                Text("Sign the exact exported file offline after testing the IPA. Paste only the Base64 signature, never your private key.").garlicFont(.caption).foregroundStyle(.secondary)
-                TextField("Ed25519 signature",text:$signature)
-                    .textInputAutocapitalization(.never).autocorrectionDisabled().disabled(monitor.busy)
-                Button {
-                    monitor.verifyPreparedUpdate(prepared,signature:cleanSignature)
-                } label:{Label("Verify signature and rehearse",systemImage:"checkmark.shield")}
-                    .disabled(monitor.busy || cleanSignature.utf8.count != 88)
-                if let preflight=monitor.signedPreflight,preflight.matches(prepared,signature:cleanSignature) {
-                    Label("Signed preflight verified",systemImage:"checkmark.shield").foregroundStyle(.green)
+                if let preflight=monitor.signedPreflight,preflight.matches(prepared,signature:"") {
+                    Label("Release preflight verified",systemImage:"checkmark.shield").foregroundStyle(.green)
                     if monitor.approvedPreflight==preflight {
                         Label("Tested IPA approved",systemImage:"checkmark.circle").foregroundStyle(.green)
                         if monitor.canStartPublication(prepared) {
@@ -1210,21 +1184,16 @@ private struct UpdateSigningDocument:FileDocument {
                         Button {confirmTestedIPA=true} label:{Label("Approve tested IPA",systemImage:"checkmark.seal")}
                             .disabled(monitor.busy || monitor.preparedIPA==nil)
                             .confirmationDialog("Approve this exact tested IPA?",isPresented:$confirmTestedIPA,titleVisibility:.visible) {
-                                Button("Approve tested IPA"){monitor.approveTestedIPA(prepared,signature:cleanSignature)}
+                                Button("Approve tested IPA"){monitor.approveTestedIPA(prepared,signature:"")}
                                 Button("Cancel",role:.cancel){}
                             } message:{Text("Confirm you physically tested the original IPA with this SHA-256. This does not publish anything.") + Text("\n\n"+prepared.sha256)}
                     }
                 }
             }
         }
-        .fileExporter(isPresented:$exporting,document:document,contentType:.plainText,defaultFilename:"update-signing.txt"){result in
-            if case .failure=result {exportError=true}
-        }
-        .onChange(of:runInput){_,_ in signature="";monitor.invalidatePreparedApproval()}
-        .onChange(of:signature){_,_ in publicationConfirmation="";monitor.invalidatePreparedApproval()}
+        .onChange(of:runInput){_,_ in monitor.invalidatePreparedApproval()}
         .onChange(of:monitor.approvedPreflight){_,_ in publicationConfirmation=""}
         .onChange(of:monitor.preparedUpdate){_,value in
-            signature=""
             if let value {runInput=String(value.runID)}
         }
         .onAppear {
