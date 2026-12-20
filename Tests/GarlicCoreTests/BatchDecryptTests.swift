@@ -19,14 +19,14 @@ final class BatchDecryptTests:XCTestCase {
             .init(id:c,group:"game",name:"sdimg_b",size:80*1024*1024)]
         XCTAssertEqual(BatchDecryptPolicy.select(inputs,starting:a),[a,c])
     }
-    func testOneGiBBatchBoundary() {
+    func testClassicZIPBatchBoundary() {
         let mib=1024*1024
-        XCTAssertEqual(BatchDecryptPolicy.maxBytes,1024*mib)
-        XCTAssertEqual(BatchDecryptPolicy.maxBytes,WorkerClient.maxRemoteInput)
+        XCTAssertEqual(BatchDecryptPolicy.maxBytes,Int(UInt32.max)-1)
+        XCTAssertLessThan(BatchDecryptPolicy.maxBytes,WorkerClient.maxRemoteInput)
         let ids=(0..<21).map{_ in UUID()}
         let inputs=ids.enumerated().map{index,id in BatchDecryptPolicy.Input(id:id,group:"game",name:"sdimg_\(index)",size:51*mib)}
         XCTAssertEqual(BatchDecryptPolicy.select(inputs,starting:ids[0]),Array(ids.prefix(20)))
-        let oversized=ids.enumerated().map{index,id in BatchDecryptPolicy.Input(id:id,group:"game",name:"sdimg_\(index)",size:64*mib)}
+        let oversized=ids.enumerated().map{index,id in BatchDecryptPolicy.Input(id:id,group:"game",name:"sdimg_\(index)",size:256*mib)}
         XCTAssertEqual(BatchDecryptPolicy.select(oversized,starting:ids[0]).count,15)
     }
     func testRevokedQueueArchivesOnlyHostedUnfinishedInputs() {

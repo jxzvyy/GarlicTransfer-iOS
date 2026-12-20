@@ -124,7 +124,8 @@ public enum QueueRecovery {
 /// ceiling, not the worker's maximum number of images.
 public enum BatchDecryptPolicy {
     public static let maxCount=20
-    public static let maxBytes=WorkerClient.maxRemoteInput
+    // Batch creation uses classic ZIP, not ZIP64.
+    public static let maxBytes=min(WorkerClient.maxRemoteInput,Int(UInt32.max)-1)
     public struct Input:Sendable {
         public let id:UUID
         public let group:String
