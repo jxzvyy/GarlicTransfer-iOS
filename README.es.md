@@ -43,7 +43,7 @@
 | **Procesamiento** | Descifra, cifra y reasigna partidas mediante servicios autorizados. |
 | **Biblioteca** | Organiza partidas, importa y exporta archivos ZIP, edita partidas descifradas en Archivos y conserva las copias originales. |
 | **Cuentas PSN** | Detecta perfiles, guarda identificadores de cuenta y selecciona la cuenta de destino. |
-| **ReRegion (experimental)** | Prepara partidas para diferentes identificadores de título PPSA. |
+| **ReRegion** | Prepara partidas para diferentes identificadores de título PPSA. |
 | **Trabajador JB local (experimental)** | Utiliza una PS5 compatible con jailbreak para procesar partidas o conseguir claves de transferencia. |
 | **Personalización** | Skins, fuentes, apariencia y modo de privacidad. |
 | **Actualizaciones y actividad** | Comprueba actualizaciones, administra la cola y consulta registros y diagnósticos. |
@@ -149,15 +149,15 @@ Comprueba el título y la cuenta de destino y sigue las instrucciones de PS5 en 
 
 > **Importante:** Las subidas pueden sobrescribir o eliminar partidas de la consola. Conserva copias de seguridad y verifica el resultado dentro del juego antes de borrar originales.
 
-## Funciones experimentales
-
-### ReRegion
+## ReRegion
 
 Selecciona una partida descifrada, un identificador PPSA de destino y la cuenta de destino. La aplicación crea un espacio de trabajo separado, pone el cifrado en cola y conserva el original.
 
 El método predeterminado cambia los metadatos regionales y mantiene la keystone original. Puedes proporcionar una muestra o keystone de destino cuando sea necesario.
 
 La compatibilidad de ReRegion depende del juego y no garantiza la conversión de todos los títulos.
+
+## Funciones experimentales
 
 <details>
 <summary><strong>Configuración y compatibilidad del trabajador JB local</strong></summary>
