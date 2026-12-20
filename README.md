@@ -119,14 +119,7 @@ Choose an operation in **Saves**:
 
 Import supported files or select existing saves, choose the target PSN account when required and start the queue in **Activity**. Edit decrypted saves through Files.
 
-Compatible GarlicSaves jobs batch automatically, with up to 20 saves per batch. Local worker jobs are processed individually.
-
-| Processing limits | Maximum |
-| --- | --- |
-| Hosted processing input | 1 GiB |
-| Local JB worker input | 80 MiB |
-
-Remote inputs above 80 MiB use chunked uploads. Hosted servers can enforce lower limits.
+Compatible GarlicSaves jobs batch automatically, with up to 20 saves per batch. 
 
 #### Hosted queue
 
