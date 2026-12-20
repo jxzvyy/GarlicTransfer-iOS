@@ -133,6 +133,8 @@ https://github.com/jxzvyy/GarlicTransfer-ios/releases/latest/download/sideload-s
 
 远程输入上限为 11 GB，单个 PS5 存档上限为 4 GB（十进制单位）。传统 ZIP 仍限制在 4 GiB 以下；内存、存储空间及服务器可能施加更低的限制。
 
+大于 80 MiB 的远程输入按 80 MiB 分块上传。
+
 #### 远程任务队列
 
 GarlicSaves 的处理可用性取决于服务器容量以及你的账户权限。

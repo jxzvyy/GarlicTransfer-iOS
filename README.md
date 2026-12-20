@@ -123,6 +123,8 @@ Compatible GarlicSaves jobs batch automatically, with up to 20 saves per batch.
 
 The remote input ceiling is 11 GB and the individual PS5 save ceiling is 4 GB (decimal units). Classic ZIP archives remain limited to less than 4 GiB; memory, storage and server restrictions may impose lower limits.
 
+Remote inputs larger than 80 MiB are uploaded in 80 MiB chunks.
+
 #### Hosted queue
 
 GarlicSaves processing availability depends on server capacity and your account access.

@@ -133,6 +133,8 @@ Entradas remotas acima de 80 MiB são enviadas em partes. Servidores podem impor
 
 O limite de entrada remota é de 11 GB e o de cada save PS5 é de 4 GB (unidades decimais). Arquivos ZIP clássicos continuam limitados a menos de 4 GiB; memória, armazenamento e servidor podem impor limites menores.
 
+Entradas remotas acima de 80 MiB são enviadas em blocos de 80 MiB.
+
 #### Fila remota
 
 A disponibilidade do processamento GarlicSaves depende da capacidade do servidor e do acesso da sua conta.

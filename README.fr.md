@@ -133,6 +133,8 @@ Les entrées distantes supérieures à 80 Mio utilisent un envoi par blocs. Les 
 
 La limite des entrées distantes est de 11 Go et celle de chaque sauvegarde PS5 de 4 Go (unités décimales). Les ZIP classiques restent limités à moins de 4 Gio ; la mémoire, le stockage et le serveur peuvent imposer des limites inférieures.
 
+Les entrées distantes de plus de 80 Mio sont envoyées par blocs de 80 Mio.
+
 #### File de traitement distante
 
 La disponibilité de GarlicSaves dépend de la capacité du serveur et des droits de votre compte.

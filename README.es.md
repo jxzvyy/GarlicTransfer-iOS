@@ -133,6 +133,8 @@ Las entradas remotas mayores de 80 MiB utilizan subidas por partes. Los servidor
 
 El límite de entrada remota es de 11 GB y el de cada partida PS5 es de 4 GB (unidades decimales). Los ZIP clásicos siguen limitados a menos de 4 GiB; la memoria, el almacenamiento y el servidor pueden imponer límites inferiores.
 
+Las entradas remotas mayores de 80 MiB se envían en bloques de 80 MiB.
+
 #### Cola remota
 
 La disponibilidad del procesamiento de GarlicSaves depende de la capacidad del servidor y del acceso de tu cuenta.
