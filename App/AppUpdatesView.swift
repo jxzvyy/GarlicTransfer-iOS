@@ -778,8 +778,8 @@ private enum PublicPromotionJournal {
     @State private var tokenInput=""
     @State private var releaseType:PublicReleaseType = .stable
     @State private var confirmPublish=false
-    @State private var publishVersion=AppBuild.installed?.version ?? "0.4.23"
-    @State private var publishBuild=String(AppBuild.installed?.build ?? 112)
+    @State private var publishVersion=AppBuild.installed?.version ?? "0.4.30"
+    @State private var publishBuild=String(AppBuild.installed?.build ?? 530)
     private enum PublishingField:Hashable {case version,build,notes}
     @FocusState private var publishingField:PublishingField?
     @State private var releaseNotes=""
@@ -787,7 +787,7 @@ private enum PublicPromotionJournal {
     private func generateNotes() {
         monitor.generateChangelog(version:publishVersion,type:releaseType) {notes in releaseNotes=notes}
     }
-    @State private var updateREADME=true
+    @State private var updateREADME=false
     @State private var previewMultipleBuilds=false
     private var publishingDraft:PublicPublishingDraft? {
         PublicPublishingDraft(version:publishVersion,build:publishBuild,notes:releaseNotes,updateREADME:updateREADME,previewMultipleBuilds:previewMultipleBuilds && releaseType == .stable)
