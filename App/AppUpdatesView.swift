@@ -997,7 +997,7 @@ private enum PublicPromotionJournal {
                     .onChange(of:releaseType){_,_ in monitor.invalidatePreparedApproval()}
                     .onChange(of:updateREADME){_,_ in monitor.invalidatePreparedApproval()}
                 if !monitor.publishMessage.isEmpty {Text(localized(monitor.publishMessage)).garlicFont(.caption).foregroundStyle(.secondary)}
-                Link(destination:URL(string:monitor.publishingRunID.map{"https://github.com/jxzvyy/GarlicTransfer-ios/actions/runs/\($0)"} ?? "https://github.com/jxzvyy/GarlicTransfer-ios/actions/workflows/ios.yml")!){Label("View publishing progress",systemImage:"safari")}
+                Link(destination:URL(string:monitor.publishingRunID.map{"https://github.com/jxzvyy/GarlicTransfer-iOS/actions/runs/\($0)"} ?? "https://github.com/jxzvyy/GarlicTransfer-iOS/actions/workflows/ios.yml")!){Label("View publishing progress",systemImage:"safari")}
                 if monitor.publishing {ProgressView()}
                 }
             }
@@ -1134,7 +1134,7 @@ private enum PublicPromotionJournal {
                 if monitor.publicationAttempt?.workflowRunID != nil {
                     Button("Check publication result"){monitor.checkPublicationResult()}.disabled(monitor.busy)
                 }
-                Link(destination:URL(string:monitor.publicationAttempt?.workflowRunID.map{"https://github.com/jxzvyy/GarlicTransfer-ios/actions/runs/\($0)"} ?? "https://github.com/jxzvyy/GarlicTransfer-ios/actions/workflows/promote-public.yml")!){Label("View publishing progress",systemImage:"safari")}
+                Link(destination:URL(string:monitor.publicationAttempt?.workflowRunID.map{"https://github.com/jxzvyy/GarlicTransfer-iOS/actions/runs/\($0)"} ?? "https://github.com/jxzvyy/GarlicTransfer-iOS/actions/workflows/promote-public.yml")!){Label("View publishing progress",systemImage:"safari")}
             } else if monitor.publicationAttempt?.verified==true {
                 Label("Public release verified.",systemImage:"checkmark.circle").foregroundStyle(.green)
             }
