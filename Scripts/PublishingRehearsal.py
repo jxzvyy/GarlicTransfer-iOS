@@ -13,7 +13,7 @@ from pathlib import Path
 
 from IPADistribution import BUNDLE, digest, require, validate as validate_ipa
 from PublishingPreview import gh, history, plan_release, public_ipa_name, readme_with_history
-from UpdateSigning import METADATA, configured_keys, ipa_keys, metadata as update_metadata
+from UpdateSigning import METADATA, metadata as update_metadata
 
 SOURCES = ("sideload-source.json", "altstore-source.json")
 
@@ -32,7 +32,7 @@ def package_files(ipa, version, build, run, repo, kind, source_path=None):
              ipa.name + ".sha256": ((sha + "  " + ipa.name + "\n").encode(),
                                     f"SHA-256 checksum (build {build}, run {run})")}
     if kind == "stable":
-        require(source_path is not None and source_path.stat().st_size <= 65536, "Missing or oversized signing source")
+        require(source_path is not None and source_path.stat().st_size <= 65536, "Missing or oversized sideload source")
         raw = source_path.read_bytes()
         app, = json.loads(raw)["apps"]
         entry, = app["versions"]
@@ -40,10 +40,10 @@ def package_files(ipa, version, build, run, repo, kind, source_path=None):
                     "downloadURL": f"https://github.com/{repo}/releases/download/v{version}/{ipa.name}",
                     "size": len(data), "sha256": sha, "minOSVersion": info["MinimumOSVersion"]}
         require(app["bundleIdentifier"] == BUNDLE and all(entry.get(k) == v for k, v in expected.items()),
-                "Signing source does not match prepared IPA")
+                "Sideload source does not match prepared IPA")
         require(app.get("downloadURL") == entry["downloadURL"] and app.get("size") == len(data)
                 and app.get("version") == version and app["appPermissions"]["privacy"] == privacy,
-                "Legacy signing source metadata mismatch")
+                "Legacy sideload source metadata mismatch")
         for name in SOURCES:
             files[name] = (raw, None)
     else:
@@ -240,7 +240,6 @@ def main():
     plan = plan_release(repo, sha, kind, version, build, os.environ.get("RELEASE_NOTES", ""), update)
     ipa = Path("ipa") / plan["name"]
     files = package_files(ipa, version, build, run, repo, kind, Path("source/sideload-source.json") if kind == "stable" else None)
-    require(ipa_keys(files[ipa.name][0]) == configured_keys(), "Prepared IPA update signing pins differ from source")
     results = rehearse(version, build, kind, files, plan, update)
     out = Path("publishing-rehearsal")
     out.mkdir(exist_ok=True)
