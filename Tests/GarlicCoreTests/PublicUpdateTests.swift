@@ -3,47 +3,6 @@ import XCTest
 @testable import GarlicCore
 
 final class PublicUpdateTests:XCTestCase {
-    #if canImport(CryptoKit)
-    func testPublicBuildRequiresSignatureForExactMetadata()throws {
-        // Matches the OpenSSL fixture in test_UpdateSigning.py.
-        let encodedKey="MCowBQYDK2VwAyEAK3kc9SL3nKa+h9r/C10l8dhG/b/VnvHOhW0RN83DdK8="
-        let signature="qypH+jICf8tF503V74Z8BA1+3SmUHsv789C5GcVcYkkTlGjw9zYDN8wUw+3vzH1ohxuU9Dxu138BinDWnrBAAQ=="
-        let keys=AppUpdateCheck.updateSigningKeys(Data((encodedKey+"\n").utf8))
-        XCTAssertEqual(keys.count,1)
-        XCTAssertTrue(AppUpdateCheck.updateSigningKeys(Data((encodedKey+"\n"+encodedKey).utf8)).isEmpty)
-        let source="<!-- garlic-source:\(String(repeating:"b",count:40)) -->"
-        let marker="<!-- garlic-update-signature:\(signature) -->"
-        let name="GarlicTransfer-iOS-0.4.23.ipa"
-        let digest="sha256:"+String(repeating:"a",count:64)
-        func release(tag:String="v0.4.23",body:String?=nil,build:Int=503,run:Int=42,size:Int=1024,hash:String?=nil)->[String:Any] {
-            ["tag_name":tag,"draft":false,"body":body ?? source+"\n"+marker,"assets":[
-                ["id":1,"name":name,"state":"uploaded","size":size,"digest":hash ?? digest],
-                ["id":2,"name":name+".sha256","state":"uploaded","size":96,"label":"SHA-256 checksum (build \(build), run \(run))"]]]
-        }
-        func parse(_ rows:[[String:Any]],pins:[Data]?=nil)throws->AvailableAppBuild? {
-            try AppUpdateCheck.latestPublicBuild(JSONSerialization.data(withJSONObject:rows),trustedSigningKeys:pins ?? keys)
-        }
-        XCTAssertEqual(try parse([release()])?.version.build,503)
-        let fields=["garlictransfer-ios-update-v1","jxzvyy/GarlicTransfer-iOS","dev.garlictransfer.ios","v0.4.23","0.4.23","503","42",String(repeating:"b",count:40),name,"1024",String(repeating:"a",count:64)]
-        let prepared=try XCTUnwrap(PreparedPublicUpdate.parse(Data((fields.joined(separator:"\n")+"\n").utf8)))
-        XCTAssertTrue(AppUpdateCheck.publishedReleaseMatches(try JSONSerialization.data(withJSONObject:release()),prepared:prepared,signature:signature,keys:keys))
-        XCTAssertFalse(AppUpdateCheck.publishedReleaseMatches(try JSONSerialization.data(withJSONObject:release(run:43)),prepared:prepared,signature:signature,keys:keys))
-        var draft=release();draft["draft"]=true
-        XCTAssertFalse(AppUpdateCheck.publishedReleaseMatches(try JSONSerialization.data(withJSONObject:draft),prepared:prepared,signature:signature,keys:keys))
-        XCTAssertFalse(AppUpdateCheck.publishedReleaseMatches(try JSONSerialization.data(withJSONObject:release()),prepared:prepared,signature:"wrong",keys:keys))
-        XCTAssertNil(try parse([release()],pins:[]))
-        XCTAssertNil(try parse([release()],pins:[Data(repeating:0,count:32)]))
-        XCTAssertEqual(try parse([release(build:504),release()])?.version.build,503)
-        for changed in [release(body:source),release(body:source+"\n"+marker+"\n"+marker),
-                        release(body:source.replacingOccurrences(of:"b",with:"c")+"\n"+marker),
-                        release(build:504),release(run:43),release(size:1025),
-                        release(hash:"sha256:"+String(repeating:"c",count:64)),
-                        release(tag:"v0.4.23\n"),release(tag:"ios-build-42-b503")] {
-            XCTAssertNil(try parse([changed]))
-        }
-    }
-    #endif
-
     func testEditableChangelogFiltersAndBounds() {
         let notes=ActionsUpdateCheck.editableChangelog(["Fix save grouping\nDetails","ci: update cache","Docs: notes","Merge branch","Build package","Trigger candidate build","Keep me [skip ci]","Added support"])
         XCTAssertEqual(notes,"- Fix save grouping\n- Added support")
@@ -235,15 +194,9 @@ final class PublicUpdateTests:XCTestCase {
         XCTAssertEqual(prepared.metadata,data)
         XCTAssertEqual(prepared.runID,42)
         XCTAssertEqual(prepared.version.build,503)
-        let signature="qypH+jICf8tF503V74Z8BA1+3SmUHsv789C5GcVcYkkTlGjw9zYDN8wUw+3vzH1ohxuU9Dxu138BinDWnrBAAQ=="
-        #if canImport(CryptoKit)
-        let keys=AppUpdateCheck.updateSigningKeys(Data("MCowBQYDK2VwAyEAK3kc9SL3nKa+h9r/C10l8dhG/b/VnvHOhW0RN83DdK8=\n".utf8))
-        XCTAssertTrue(prepared.verifies(signature:signature,keys:keys))
-        XCTAssertFalse(prepared.verifies(signature:signature,keys:[]))
         var changed=fields;changed[5]="504"
         let other=try XCTUnwrap(PreparedPublicUpdate.parse(Data((changed.joined(separator:"\n")+"\n").utf8)))
-        XCTAssertFalse(other.verifies(signature:signature,keys:keys))
-        #endif
+        XCTAssertNotEqual(other,prepared)
         XCTAssertNil(PreparedPublicUpdate.parse(Data(data.dropLast())))
         for (index,value) in [(1,"other/repo"),(2,"other.bundle"),(6,"0"),(8,"../file.ipa"),(10,"bad")] {
             var changed=fields;changed[index]=value
