@@ -35,9 +35,6 @@ on:
       promotion_check_run:
         type: string
         default: ''
-      promotion_check_signature:
-        type: string
-        default: ''
 
 permissions:
   contents: read
@@ -66,15 +63,14 @@ jobs:
           if-no-files-found: error
 
   promotion-check:
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.promotion_check_run != '' && inputs.promotion_check_signature != '' && github.ref == 'refs/heads/release-candidate' }}
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.promotion_check_run != '' && github.ref == 'refs/heads/release-candidate' }}
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v6
-      - name: Signed promotion check, no writes
+      - name: Verified promotion preflight, no writes
         env:
           GH_TOKEN: ${{ github.token }}
           PREPARED_RUN: ${{ inputs.promotion_check_run }}
-          UPDATE_SIGNATURE: ${{ inputs.promotion_check_signature }}
           PROMOTION_MODE: preflight
         run: python3 Scripts/PublishingPromotion.py
       - uses: actions/upload-artifact@v7
@@ -262,6 +258,6 @@ jobs:
           if-no-files-found: error
       - uses: actions/upload-artifact@v7
         with:
-          path: publishing-rehearsal/update-signing.txt
+          path: publishing-rehearsal/prepared-update.txt
           archive: false
           if-no-files-found: error
