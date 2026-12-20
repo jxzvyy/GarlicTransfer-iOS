@@ -204,16 +204,19 @@ jobs:
           shasum -a 256 ipa/*.ipa
           echo "IPA version $VERSION, build $BUILD. Ad-hoc signed; re-sign for installation." >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v7
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.prepare_public_build }}
         with:
           name: ${{ steps.meta.outputs.ordinary_name }}
           path: ipa/${{ steps.meta.outputs.ordinary_name }}.ipa
           if-no-files-found: error
       - uses: actions/upload-artifact@v7
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.prepare_public_build }}
         with:
           path: ipa/${{ steps.meta.outputs.ordinary_name }}.ipa
           archive: false
           if-no-files-found: error
       - uses: actions/upload-artifact@v7
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.prepare_public_build }}
         with:
           name: ${{ steps.meta.outputs.versioned_name }}
           path: ipa/${{ steps.meta.outputs.versioned_name }}.ipa

@@ -408,4 +408,20 @@ final class PublicUpdateTests:XCTestCase {
         XCTAssertEqual(result.digest,digest)
         XCTAssertTrue(result.supportsDirectSigner)
     }
+    func testCompactRawActionsArtifact() throws {
+        let version=try XCTUnwrap(AppBuildVersion(version:"0.4.30",build:575))
+        let digest="sha256:"+String(repeating:"a",count:64)
+        let data=try JSONSerialization.data(withJSONObject:["artifacts":[
+            ["id":1,"name":"GarlicTransfer-iOS-0.4.30-b574.ipa","size_in_bytes":1900,"expired":false,"digest":digest],
+            ["id":2,"name":"GarlicTransfer-iOS-0.4.30-b575.ipa","size_in_bytes":1900,"expired":false,"digest":digest]
+        ]])
+        let result=try XCTUnwrap(ActionsUpdateCheck.artifactBuild(data,version:version,run:99))
+        XCTAssertEqual(result.artifactID,2)
+        XCTAssertEqual(result.rawIPAArtifactID,2)
+        XCTAssertEqual(result.digest,digest)
+        XCTAssertTrue(result.isRawActionsArtifact)
+        XCTAssertFalse(result.isRawPreparedArtifact)
+        XCTAssertTrue(result.supportsDirectSigner)
+    }
+
 }

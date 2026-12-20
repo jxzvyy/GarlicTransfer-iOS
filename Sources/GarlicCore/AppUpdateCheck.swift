@@ -49,6 +49,7 @@ public struct AvailableAppBuild:Sendable {
     public var isActionsArtifact:Bool = false
     public var rawIPAArtifactID:Int64? = nil
     public var isRawPreparedArtifact:Bool = false
+    public var isRawActionsArtifact:Bool = false
     public var supportsDirectSigner:Bool {!isRawPreparedArtifact && (!isActionsArtifact || rawIPAArtifactID != nil)}
     /// Actions build numbers increase independently of marketing version.
     /// Public releases retain semantic version ordering.
@@ -453,6 +454,12 @@ public enum ActionsUpdateCheck {
                 $0.digest?.lowercased().range(of:"^sha256:[0-9a-f]{64}$",options:.regularExpression) != nil
             }
             return AvailableAppBuild(version:version,runID:run,artifactID:item.id,digest:digest,size:item.size_in_bytes,assetName:version.ipaFilename,tag:"",isPrerelease:true,isActionsArtifact:true,rawIPAArtifactID:raw?.id)
+        }
+        // Compact CI runs contain only the exact build-specific raw IPA.
+        let rawName="GarlicTransfer-iOS-\(version.version)-b\(version.build).ipa"
+        for item in list.artifacts.sorted(by:{$0.id>$1.id}) where !item.expired && item.name==rawName && item.id>0 && item.size_in_bytes>0 && item.size_in_bytes<=128*1024*1024 {
+            guard let digest=item.digest?.lowercased(),digest.range(of:"^sha256:[0-9a-f]{64}$",options:.regularExpression) != nil else{continue}
+            return AvailableAppBuild(version:version,runID:run,artifactID:item.id,digest:digest,size:item.size_in_bytes,assetName:rawName,tag:"",isPrerelease:true,isActionsArtifact:true,rawIPAArtifactID:item.id,isRawActionsArtifact:true)
         }
         return nil
     }
@@ -999,7 +1006,7 @@ public enum ActionsUpdateCheck {
         return url
     }
     public static func rawIPAURL(build:AvailableAppBuild,token:String)async throws->URL {
-        guard build.isActionsArtifact,let id=build.rawIPAArtifactID,id>0,id != build.artifactID,!token.isEmpty else {
+        guard build.isActionsArtifact,let id=build.rawIPAArtifactID,id>0,(id != build.artifactID || build.isRawActionsArtifact),!token.isEmpty else {
             throw WorkerError.invalid("This Actions build has no raw IPA. Use Download IPA instead.")
         }
         // GitHub's download endpoint also returns the raw file for v7
