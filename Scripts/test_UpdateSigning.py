@@ -11,8 +11,8 @@ import PublishingPromotion
 from UpdateSigning import ipa_keys, metadata, public_keys, verify
 
 # Public material from a disposable test-only key. The private key was discarded.
-KEY = b"MCowBQYDK2VwAyEAqpvzkqhIrvOXNwhSNGJiwNsWH4sRsUiZTRLMfq2XLuU="
-SIGNATURE = "pDLKax/ZqELCA9vaM2V1Dlw7rszYAWp8MpdEiYdZEBJlhshMGlnnCgbfvTJbtJhGn0kG8KxgIRVfQTcgzm0vBg=="
+KEY = b"MCowBQYDK2VwAyEAK3kc9SL3nKa+h9r/C10l8dhG/b/VnvHOhW0RN83DdK8="
+SIGNATURE = "qypH+jICf8tF503V74Z8BA1+3SmUHsv789C5GcVcYkkTlGjw9zYDN8wUw+3vzH1ohxuU9Dxu138BinDWnrBAAQ=="
 MANIFEST = dict(repository="jxzvyy/GarlicTransfer-ios", tag="v0.4.23", version="0.4.23", build="503",
                 source_run_id="42", source_sha="b" * 40, ipa="GarlicTransfer-iOS-0.4.23.ipa", size=1024,
                 sha256="a" * 64)
