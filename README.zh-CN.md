@@ -31,7 +31,7 @@
 <p align="center">
   <a href="#installation">安装</a> · <a href="#features">功能</a> · <a href="#getting-started">快速入门</a> · <a href="#credits">致谢</a>
   <br>
-  <sub>语言： <a href="README.md">English</a> · <a href="README.es.md">Español</a> · <a href="README.fr.md">Français</a> · <a href="README.pt-BR.md">Português (Brasil)</a> · <a href="README.zh-CN.md">简体中文</a></sub>
+  <sub><a href="README.md">English</a> · <a href="README.es.md">Español</a> · <a href="README.fr.md">Français</a> · <a href="README.pt-BR.md">Português (Brasil)</a> · <a href="README.zh-CN.md">简体中文</a></sub>
 </p>
 
 <a id="features"></a>
