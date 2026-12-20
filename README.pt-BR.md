@@ -43,7 +43,7 @@
 | **Processamento de saves** | Descriptografe, criptografe e reassine saves usando serviços autorizados. |
 | **Biblioteca de saves** | Organize saves, importe e exporte arquivos ZIP, edite saves descriptografados no Arquivos e mantenha os backups originais. |
 | **Contas PSN** | Detecte perfis, salve IDs de conta e escolha a conta de destino. |
-| **ReRegion (experimental)** | Prepare saves para IDs de título PPSA diferentes. |
+| **ReRegion** | Prepare saves para IDs de título PPSA diferentes. |
 | **Worker JB local (experimental)** | Use um PS5 desbloqueado compatível para processar saves ou obter chaves de transferência. |
 | **Personalização** | Skins, fontes, aparência e modo de privacidade. |
 | **Atualizações e atividade** | Verifique atualizações, gerencie a fila, consulte logs e diagnósticos. |
@@ -149,15 +149,15 @@ Revise o título e a conta de destino e siga as instruções do PS5 em **Setting
 
 > **Importante:** o envio pode sobrescrever ou excluir saves no console. Mantenha backups e confira o resultado dentro do jogo antes de apagar os originais.
 
-## Recursos experimentais
-
-### ReRegion
+## ReRegion
 
 Escolha um save descriptografado, o ID PPSA de destino e a conta de destino. O aplicativo cria um espaço de trabalho separado e coloca a criptografia na fila, preservando o original.
 
 O método padrão altera os metadados regionais e mantém a keystone de origem. Você pode fornecer uma amostra ou keystone de destino se necessário.
 
 A compatibilidade do ReRegion varia conforme o jogo e não garante a conversão de todos os títulos.
+
+## Recursos experimentais
 
 <details>
 <summary><strong>Configuração e compatibilidade do worker JB local</strong></summary>
