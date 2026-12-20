@@ -100,25 +100,9 @@ jobs:
           python3 Scripts/AuditLocalization.py
           python3 -m unittest discover -s Scripts -p 'test_*.py'
 
-  helper:
-    if: ${{ github.event_name != 'workflow_dispatch' || (!inputs.preview_only && inputs.promotion_check_run == '') }}
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@v6
-      - name: Build verified personal helper
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y clang-19 llvm-19 llvm-19-tools lld-19 libclang-19-dev curl unzip file make
-          bash Scripts/BuildRenamedLocalHelper.sh "$GITHUB_WORKSPACE/helper"
-      - uses: actions/upload-artifact@v7
-        with:
-          name: garlic-local-helper
-          path: helper/
-          if-no-files-found: error
-
   build:
     if: ${{ github.event_name != 'pull_request' && (github.event_name != 'workflow_dispatch' || (!inputs.preview_only && inputs.promotion_check_run == '')) }}
-    needs: [tests, helper]
+    needs: tests
     runs-on: macos-26
     outputs:
       version: ${{ steps.meta.outputs.version }}
@@ -131,10 +115,8 @@ jobs:
         run: |
           test -d /Applications/Xcode_26.3.app
           sudo xcode-select --switch /Applications/Xcode_26.3.app/Contents/Developer
-      - uses: actions/download-artifact@v8
-        with:
-          name: garlic-local-helper
-          path: helper
+      - name: Fetch verified official local helper
+        run: bash Scripts/FetchOfficialLocalHelper.sh helper
       - name: Determine version and build
         id: meta
         env:
@@ -183,7 +165,7 @@ jobs:
           set -euo pipefail
           app="$RUNNER_TEMP/GarlicDerived/Build/Products/Release-iphoneos/GarlicTransferIOS.app"
           test -d "$app"
-          for file in garlic-local-worker.elf garlic-local-worker.json garlic-local-worker-LICENSE.txt garlic-local-worker-source.txt; do
+          for file in garlic-local-worker.elf garlic-local-worker-LICENSE.txt garlic-local-worker-source.txt; do
             test -s "helper/$file"
             cp "helper/$file" "$app/$file"
           done
