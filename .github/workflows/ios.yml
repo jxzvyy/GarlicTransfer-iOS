@@ -40,6 +40,10 @@ permissions:
   contents: read
   actions: read
 
+concurrency:
+  group: ios-${{ github.ref }}-${{ github.event_name == 'workflow_dispatch' && github.run_id || 'push' }}
+  cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
+
 jobs:
   publishing-preview:
     if: ${{ github.event_name == 'workflow_dispatch' && inputs.preview_only && inputs.release_type != 'none' && inputs.promotion_check_run == '' }}
