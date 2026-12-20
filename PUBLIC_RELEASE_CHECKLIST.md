@@ -1,5 +1,7 @@
 # Stable public release checklist
 
+> Historical checklist for the earlier 0.4.23 source and candidate builds. Its checkmarks do not establish 0.4.30 release readiness. Use [RELEASE_OPERATIONS.md](RELEASE_OPERATIONS.md) for the current build, exact-IPA verification, offline signature and publishing gate.
+
 Target: stable 0.4.23. No public promotion has been approved by this checklist. Historical audit and hardware evidence applies to the identified builds, not automatically to the final prepared IPA.
 
 This is the standalone iOS distribution repository. The initial upstream iOS contribution was merged in [GarlicTransfer PR #70](https://github.com/earthonion/GarlicTransfer/pull/70) on December 6, 2026. Latest standalone synchronization is separate. Historical private development data and builds must not be copied into the public project.
