@@ -61,7 +61,7 @@ public struct AvailableAppBuild:Sendable {
     }
     public var downloadURL:URL {URL(string:"https://github.com/jxzvyy/GarlicTransfer-ios/releases/download/\(tag)/\(assetName)")!}
 }
-/// Input must come from the signature-verified public update check.
+/// Metadata comes from a GitHub release with an exact IPA SHA-256 digest and matching checksum.
 public struct PublicUpdateNotice:Identifiable,Sendable {
     public let installed:AppBuildVersion
     public let latest:AppBuildVersion
@@ -125,19 +125,19 @@ public enum AppUpdateCheck {
         }
     }
     /// Only accept release assets generated after the pre-public cleanup.
-    static func latestPublicBuild(_ data:Data,trustedSigningKeys:[Data]?=nil)throws->AvailableAppBuild? {
+    static func latestPublicBuild(_ data:Data,trustedSigningKeys:[Data]?=nil,allowLegacyUnsigned:Bool=true,requireSourceMarker:Bool=false)throws->AvailableAppBuild? {
         guard data.count<=4*1024*1024 else{throw WorkerError.invalid("Update list too large.")}
         let releases=try JSONDecoder().decode([Release].self,from:data)
         var best:AvailableAppBuild?
         var bestVersionTagged:AvailableAppBuild?
         for release in releases where !release.draft {
             if !release.tag_name.hasPrefix("ios-build-") {
-                if let candidate=versionTaggedBuild(release,trustedSigningKeys:trustedSigningKeys),isPreferred(candidate,over:bestVersionTagged) {bestVersionTagged=candidate}
+                if (!requireSourceMarker || updateSourceMarker(release.body ?? "") != nil),
+                   let candidate=versionTaggedBuild(release,trustedSigningKeys:trustedSigningKeys),isPreferred(candidate,over:bestVersionTagged) {bestVersionTagged=candidate}
                 continue
             }
-            // Historical metadata can be parsed for compatibility tests. The
-            // live public channel always requires an independent signature.
-            guard trustedSigningKeys == nil else{continue}
+            // Keep legacy parsing for historical fixtures, not live updates.
+            guard allowLegacyUnsigned && trustedSigningKeys == nil else{continue}
             let suffix=release.tag_name.dropFirst("ios-build-".count)
             let fields=suffix.components(separatedBy:"-b")
             guard (1...2).contains(fields.count),let run=Int64(fields[0]),run>0,
@@ -217,6 +217,24 @@ public enum AppUpdateCheck {
         return build.version==prepared.version && build.runID==prepared.runID &&
             build.assetName==prepared.filename && build.size==prepared.size && build.digest=="sha256:"+prepared.sha256
     }
+    private static func updateSourceMarker(_ body:String)->String? {
+        guard body.utf8.count<=256*1024 else{return nil}
+        let markers=body.split(whereSeparator:\.isNewline).filter{$0.hasPrefix("<!-- garlic-source:")}
+        guard markers.count==1,let line=markers.first,
+              line.hasSuffix(" -->") else{return nil}
+        let value=String(line.dropFirst("<!-- garlic-source:".count).dropLast(4))
+        return value.range(of:#"\A[0-9a-f]{40}\z"#,options:.regularExpression) != nil ? value : nil
+    }
+    /// Match the public release to the exact prepared run without a private signing key.
+    static func publishedReleaseMatchesUnsigned(_ data:Data,prepared:PreparedPublicUpdate)->Bool {
+        guard data.count<=4*1024*1024,let release=try? JSONDecoder().decode(Release.self,from:data),
+              !release.draft,release.tag_name==prepared.tag,
+              updateSourceMarker(release.body ?? "")==prepared.source,
+              let build=versionTaggedBuild(release,trustedSigningKeys:nil) else{return false}
+        return build.version==prepared.version && build.runID==prepared.runID &&
+            build.assetName==prepared.filename && build.size==prepared.size &&
+            build.digest=="sha256:"+prepared.sha256
+    }
     static func updateSigningKeys(_ data:Data)->[Data] {
         guard data.count<=256,let text=String(data:data,encoding:.utf8) else{return []}
         let lines=text.split(whereSeparator:\.isNewline)
@@ -260,12 +278,6 @@ public enum AppUpdateCheck {
         #endif
     }
     public static func latest()async throws->AvailableAppBuild? {
-        guard let keyFile=Bundle.main.url(forResource:"UpdateSigningKeys",withExtension:"txt"),
-              let keyData=try? Data(contentsOf:keyFile) else {
-            throw WorkerError.invalid("Public updates are not available yet.")
-        }
-        let signingKeys=updateSigningKeys(keyData)
-        guard !signingKeys.isEmpty else{throw WorkerError.invalid("Public updates are not available yet.")}
         let config=URLSessionConfiguration.ephemeral
         OnlineNetworkSettings.apply(OnlineNetworkSettings.savedProxy,to:config)
         config.timeoutIntervalForRequest=15;config.timeoutIntervalForResource=30
@@ -282,7 +294,7 @@ public enum AppUpdateCheck {
             throw WorkerError.invalid("GitHub rate limit reached. Try again later.")
         }
         guard http.statusCode==200 else{throw WorkerError.invalid("Public update check failed (HTTP \(http.statusCode)).")}
-        return try latestPublicBuild(data,trustedSigningKeys:signingKeys)
+        return try latestPublicBuild(data,allowLegacyUnsigned:false,requireSourceMarker:true)
     }
 }
 
@@ -579,7 +591,7 @@ public enum ActionsUpdateCheck {
         let list=try JSONDecoder().decode(Listed.self,from:try await load(root+"/artifacts?per_page=100"))
         guard list.total_count==list.artifacts.count,list.total_count<100,
               Set(list.artifacts.map(\.name)).count==list.artifacts.count,
-              let item=list.artifacts.first(where:{$0.name=="update-signing.txt"}),!item.expired,item.id>0,
+              let item=list.artifacts.first(where:{$0.name=="prepared-update.txt"}),!item.expired,item.id>0,
               item.size_in_bytes>0,item.size_in_bytes<=4096,
               let digest=item.digest,digest.range(of:#"\Asha256:[0-9a-f]{64}\z"#,options:.regularExpression) != nil,
               list.artifacts.contains(where:{$0.name=="publishing-rehearsal" && !$0.expired}) else{throw WorkerError.invalid("Invalid prepared IPA metadata.")}
@@ -599,9 +611,8 @@ public enum ActionsUpdateCheck {
         #endif
     }
     public static func signedPromotionCheckRequest(runID:Int64,signature:String,token:String)throws->URLRequest {
-        guard runID>0,signature.utf8.count==88,let raw=Data(base64Encoded:signature),raw.count==64,
-              raw.base64EncodedString()==signature else{throw WorkerError.invalid("Invalid update signature.")}
-        return try dispatchRequest(workflow:"ios.yml",inputs:["promotion_check_run":String(runID),"promotion_check_signature":signature,"release_type":"none","update_readme":"false"],token:token,ref:"release-candidate")
+        guard runID>0,signature.isEmpty else{throw WorkerError.invalid("Invalid preflight inputs.")}
+        return try dispatchRequest(workflow:"ios.yml",inputs:["promotion_check_run":String(runID),"release_type":"none","update_readme":"false"],token:token,ref:"release-candidate")
     }
     public static func dispatchSignedPromotionCheck(runID:Int64,signature:String,token:String)async throws->Int64 {
         var request=try signedPromotionCheckRequest(runID:runID,signature:signature,token:token)
@@ -674,15 +685,14 @@ public enum ActionsUpdateCheck {
     public static func signedPromotionReceipt(_ data:Data,prepared:PreparedPublicUpdate,signature:String,checkRunID:Int64)->SignedPreparedPreflight? {
         struct Receipt:Decodable {
             let schema:Int
-            let repository:String,check_run:String,prepared_run:String,source:String,ipa_sha256:String,signature:String,result:String
+            let repository:String,check_run:String,prepared_run:String,source:String,ipa_sha256:String,result:String
         }
-        guard data.count<=4096,checkRunID>0,checkRunID != prepared.runID,
-              signature.utf8.count==88,let raw=Data(base64Encoded:signature),raw.count==64,raw.base64EncodedString()==signature,
+        guard data.count<=4096,checkRunID>0,checkRunID != prepared.runID,signature.isEmpty,
               let receipt=try? JSONDecoder().decode(Receipt.self,from:data),
-              receipt.schema==1,receipt.repository==repo,receipt.check_run==String(checkRunID),
+              receipt.schema==2,receipt.repository==repo,receipt.check_run==String(checkRunID),
               receipt.prepared_run==String(prepared.runID),receipt.source==prepared.source,
-              receipt.ipa_sha256==prepared.sha256,receipt.signature==signature,
-              receipt.result=="signed-read-only-passed" else{return nil}
+              receipt.ipa_sha256==prepared.sha256,
+              receipt.result=="verified-read-only-passed" else{return nil}
         return SignedPreparedPreflight(prepared:prepared,signature:signature,checkRunID:checkRunID)
     }
     public static func signedPromotionResult(prepared:PreparedPublicUpdate,signature:String,checkRunID:Int64,token:String)async throws->SignedPreparedPreflight {
@@ -723,14 +733,14 @@ public enum ActionsUpdateCheck {
             throw WorkerError.invalid("Invalid prepared IPA metadata.")
         }
         var request=try dispatchRequest(workflow:"promote-public.yml",inputs:[
-            "prepared_run":String(prepared.runID),"confirmation":confirmation,"update_signature":result.signature
+            "prepared_run":String(prepared.runID),"confirmation":confirmation
         ],token:token,ref:"main")
         request.setValue("2026-03-10",forHTTPHeaderField:"X-GitHub-Api-Version")
         return request
     }
     public static func verifyLivePromotionReadiness(_ result:SignedPreparedPreflight,token:String)async throws {
         let prepared=result.prepared
-        guard prepared.verifiesWithBundledKeys(signature:result.signature),
+        guard result.signature.isEmpty,
               try await preparedUpdate(runID:prepared.runID,token:token)==prepared,
               try await signedPromotionResult(prepared:prepared,signature:result.signature,checkRunID:result.checkRunID,token:token)==result else{
             throw WorkerError.invalid("Invalid prepared IPA metadata.")
@@ -766,10 +776,7 @@ public enum ActionsUpdateCheck {
         return try dispatchedRunID(data)
     }
     public static func verifyPublishedRelease(_ prepared:PreparedPublicUpdate,signature:String)async throws {
-        guard prepared.verifiesWithBundledKeys(signature:signature),
-              let file=Bundle.main.url(forResource:"UpdateSigningKeys",withExtension:"txt"),
-              let keyData=try? Data(contentsOf:file) else{throw WorkerError.invalid("Invalid prepared IPA metadata.")}
-        let keys=AppUpdateCheck.updateSigningKeys(keyData)
+        guard signature.isEmpty else{throw WorkerError.invalid("Invalid prepared IPA metadata.")}
         let s=session()
         defer{s.invalidateAndCancel()}
         func load(_ path:String)async throws->Data {
@@ -783,7 +790,7 @@ public enum ActionsUpdateCheck {
             return data
         }
         let release=try await load("releases/tags/"+prepared.tag)
-        guard AppUpdateCheck.publishedReleaseMatches(release,prepared:prepared,signature:signature,keys:keys) else{
+        guard AppUpdateCheck.publishedReleaseMatchesUnsigned(release,prepared:prepared) else{
             throw WorkerError.invalid("Public release could not be verified.")
         }
         struct Ref:Decodable {
