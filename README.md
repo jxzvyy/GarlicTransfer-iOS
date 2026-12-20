@@ -18,21 +18,21 @@
 </p>
 
 <p align="center">
-  <a href="https://altdirect.app/?url=https%3A%2F%2Fgithub.com%2Fjxz4y%2FGarlicTransfer-iOS%2Freleases%2Flatest%2Fdownload%2Fsideload-source.json&amp;r=feather"><img src="https://img.shields.io/badge/Feather-Add%20Source-3478F6?style=flat-square" alt="Add source to Feather"></a>
-  <a href="https://altdirect.app/?url=https%3A%2F%2Fgithub.com%2Fjxz4y%2FGarlicTransfer-iOS%2Freleases%2Flatest%2Fdownload%2Fsideload-source.json&amp;r=sidestore"><img src="https://img.shields.io/badge/SideStore-Add%20Source-6854D9?style=flat-square" alt="Add source to SideStore"></a>
-  <a href="https://altdirect.app/?url=https%3A%2F%2Fgithub.com%2Fjxz4y%2FGarlicTransfer-iOS%2Freleases%2Flatest%2Fdownload%2Fsideload-source.json&amp;r=altstore"><img src="https://img.shields.io/badge/AltStore%20Classic-Add%20Source-198754?style=flat-square" alt="Add source to AltStore Classic"></a>
-  <a href="https://altdirect.app/?url=https%3A%2F%2Fgithub.com%2Fjxz4y%2FGarlicTransfer-iOS%2Freleases%2Flatest%2Fdownload%2Fsideload-source.json&amp;r=livecontainer"><img src="https://img.shields.io/badge/LiveContainer-Add%20Source-475569?style=flat-square" alt="Add source to LiveContainer"></a>
+  <a href="https://altdirect.app/?url=https%3A%2F%2Fgithub.com%2Fjxzvyy%2FGarlicTransfer-ios%2Freleases%2Flatest%2Fdownload%2Fsideload-source.json&amp;r=feather"><img src="https://img.shields.io/badge/Feather-Add%20Source-3478F6?style=flat-square" alt="Add source to Feather"></a>
+  <a href="https://altdirect.app/?url=https%3A%2F%2Fgithub.com%2Fjxzvyy%2FGarlicTransfer-ios%2Freleases%2Flatest%2Fdownload%2Fsideload-source.json&amp;r=sidestore"><img src="https://img.shields.io/badge/SideStore-Add%20Source-6854D9?style=flat-square" alt="Add source to SideStore"></a>
+  <a href="https://altdirect.app/?url=https%3A%2F%2Fgithub.com%2Fjxzvyy%2FGarlicTransfer-ios%2Freleases%2Flatest%2Fdownload%2Fsideload-source.json&amp;r=altstore"><img src="https://img.shields.io/badge/AltStore%20Classic-Add%20Source-198754?style=flat-square" alt="Add source to AltStore Classic"></a>
+  <a href="https://altdirect.app/?url=https%3A%2F%2Fgithub.com%2Fjxzvyy%2FGarlicTransfer-ios%2Freleases%2Flatest%2Fdownload%2Fsideload-source.json&amp;r=livecontainer"><img src="https://img.shields.io/badge/LiveContainer-Add%20Source-475569?style=flat-square" alt="Add source to LiveContainer"></a>
 </p>
 
 <p align="center">
-  <a href="https://ko-fi.com/G3D32BVGRW"><img src="https://ko-fi.com/img/githubbutton_sm.svg" alt="Support jxz4y on Ko-fi"></a>
+  <a href="https://ko-fi.com/G3D32BVGRW"><img src="https://ko-fi.com/img/githubbutton_sm.svg" alt="Support jxzvyy on Ko-fi"></a>
 </p>
 
 <p align="center">
   <a href="#installation">Installation</a> · <a href="#features">Features</a> · <a href="#getting-started">Getting started</a> · <a href="#credits">Credits</a>
 </p>
 
-> **Release status:** Stable 0.4.23 release in preparation. This is a standalone native Swift/SwiftUI port of [GarlicTransfer](https://github.com/earthonion/GarlicTransfer). The initial iOS contribution was merged upstream in [PR #70](https://github.com/earthonion/GarlicTransfer/pull/70), this standalone repository continues to develop and distribute its own builds. Public IPA downloads and source links become available when the corresponding release is published.
+GarlicTransfer iOS is a standalone SwiftUI application based on [GarlicTransfer](https://github.com/earthonion/GarlicTransfer). The initial iOS contribution was merged upstream in [PR #70](https://github.com/earthonion/GarlicTransfer/pull/70). This repository contains the iOS application, shared save-processing library and supporting build tools.
 
 ## Features
 
@@ -102,7 +102,7 @@ Open **Download Saves**, select your saves and follow the console instructions. 
 
 Choose **Decrypt**, **Encrypt** or **Resign** in Saves. Import supported files or select existing saves, choose the target PSN account where required and start the queue in Activity. Decrypted workspaces can be accessed through Files.
 
-Compatible GarlicSaves jobs batch automatically. The release candidate supports up to 20 saves per job and a 1 GiB client-side combined archive limit, subject to device resources, compatibility and server restrictions. Larger inputs have not yet been verified against the live service or on the lowest-memory supported iOS device. Local worker jobs remain individual, with an 80 MiB input ceiling. Remote inputs above 80 MiB use chunked uploads.
+Compatible GarlicSaves jobs batch automatically. Jobs support up to 20 saves per batch. Local worker jobs remain individual, with an 80 MiB input ceiling. Remote inputs above 80 MiB use chunked uploads.
 
 **Hosted free queue:** GarlicSaves limits the shared free queue to 250 queued jobs. When fresh free-queue statistics reach that limit, new free hosted submissions wait for space. Already accepted jobs remain recoverable, local saves stay intact, and verified Priority accounts are not subject to this free-tier limit. The server makes the final admission decision. Queue availability refreshes while the app is active (normally every 15 seconds, every 10 seconds near capacity, with backoff on errors). This is a read-only check, not automatic job submission. Interrupted jobs require a manual Start / resume queue action. Accepted job IDs and recovery checkpoints remain saved.
 
@@ -126,7 +126,7 @@ ReRegion is not a universal game-specific conversion or cryptographic re-key. Co
 <details>
 <summary><strong>Local JB Worker — setup and compatibility</strong></summary>
 
-The [GarlicSaves server worker](https://github.com/earthonion/garlic-worker) (`garlic-worker-ps5.elf`) is not the local helper. GarlicTransfer iOS bundles the separate [GarlicTransfer local helper](https://github.com/earthonion/GarlicTransfer/tree/dad7aa1d01efaa408ffa85910e44985a1c5a0b11/poc/local_worker) (`garlic-local-worker.elf`). Loading the server worker alone will not make the local backend discoverable. Release-candidate builds recompile the pinned personal helper with the runtime process name `GarlicLocal.elf` for easier identification. The payload resource remains `garlic-local-worker.elf`. The official volunteer worker is unchanged. The renamed build requires PS5 hardware validation.
+The [GarlicSaves server worker](https://github.com/earthonion/garlic-worker) (`garlic-worker-ps5.elf`) is not the local helper. GarlicTransfer iOS bundles the separate [GarlicTransfer local helper](https://github.com/earthonion/GarlicTransfer/tree/dad7aa1d01efaa408ffa85910e44985a1c5a0b11/poc/local_worker) (`garlic-local-worker.elf`). Loading the server worker alone does not make the local backend discoverable. The official volunteer worker remains unchanged.
 
 1. On your own compatible jailbroken PS5, start an ELF loader.
 2. In Configure JB Worker, locate the console or enter its IP and firmware and choose **Connect directly by IP**.
@@ -158,7 +158,7 @@ Report bugs through [GitHub Issues](https://github.com/jxzvyy/GarlicTransfer-ios
 
 - [GarlicSaves](https://garlicsaves.com) — Save processing service and API.
 - [GarlicTransfer](https://github.com/earthonion/GarlicTransfer) — Original project by earthonion and contributors.
-- [GarlicTransfer iOS](https://github.com/jxzvyy/GarlicTransfer-ios) — Native iOS and iPadOS port by jxz4y.
+- [GarlicTransfer iOS](https://github.com/jxzvyy/GarlicTransfer-ios) — iOS and iPadOS port by jxzvyy.
 - [GarlicTransfer Enhanced](https://github.com/Rival99900/GarlicTransferEnhanced) — Additional project and distribution inspiration.
 - [ReRegion Web](https://github.com/m2k7m/re-region-web) — ReRegion workflow inspiration.
 - [PlayStation-Titles](https://github.com/andshrew/PlayStation-Titles) — PS5 title metadata.
@@ -181,7 +181,7 @@ The port uses SwiftUI for the native application and a Swift package for shared 
 | `Tests/GarlicCoreTests/` | Automated core tests |
 | `Scripts/` | Build-time resource generation |
 | `project.yml` | XcodeGen application project |
-| `.github/workflows/ios.yml` | Ad-hoc signed arm64 IPA build and release workflow |
+| `.github/` | Issue templates and repository contribution metadata |
 
 On macOS with a compatible Xcode and XcodeGen:
 
@@ -195,7 +195,7 @@ xcodebuild -project GarlicTransferIOS.xcodeproj -scheme GarlicTransferIOS \
   CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO ARCHS=arm64 build
 ```
 
-The [CI workflow](.github/workflows/ios.yml) also bundles the GPL local worker and verifies its SHA-256. The release candidate builds the name-only variant from pinned source using `Scripts/BuildRenamedLocalHelper.sh`, verifies the generated manifest and retains corresponding source in the CI helper artifact. Other builds use the original checksum-pinned binary. Application and helper licenses and source notices are bundled. Use the same helper steps for equivalent local builds. No private signing credentials are needed for the ad-hoc signing stage. The local build command above compiles without signing, while CI signs nested code and the app with `codesign --sign -`, verifies the result and packages it. Public releases include the ad-hoc signed IPA and its SHA-256 checksum.
+The helper build scripts bundle the GPL local worker and verify its SHA-256. Application and helper licenses and source notices are bundled. No private signing credentials are needed for an unsigned local build or the ad-hoc signing stage.
 
 The initial upstream integration places iOS alongside desktop and Android. Subsequent standalone changes require a separately reviewed synchronization before claiming upstream parity.
 
@@ -204,7 +204,7 @@ The initial upstream integration places iOS alongside desktop and Android. Subse
 <details>
 <summary><strong>Release packaging and versioning</strong></summary>
 
-Stable releases use `v<version>` and prereleases use `v<version>-beta.1`, `-beta.2` and so on. Existing Git tags are never moved. The gated publication workflow supports a verified newer build under the same managed version tag. Ordinary candidate IPA filenames use `GarlicTransfer-iOS-<version>.ipa`; the prepared stable public workflow uses `GarlicTransfer-iOS-<version>.ipa`. Keep the checksum asset and its display label intact: it records the internal build number and Actions run ID for the updater independently of the editable release title and notes. The updated app also accepts legacy `ios-build-` releases as a fallback when no valid version-tagged public release is available. Older installed clients need to install a compatible build manually before they can discover version-tagged public releases.
+Stable releases use `v<version>` tags and publish an IPA with its SHA-256 checksum. The updater reads the version, build number and download metadata from the published release. Older installed clients can be updated manually when a compatible release is not available through the updater.
 
 
 </details>
@@ -236,3 +236,4 @@ Latest build: 509
 
 <!-- garlic-source:e97f8ea29aa6fff9bb0439b06a9cddadd3d68adc -->
 <!-- garlic-release-history:end -->
+
