@@ -1,7 +1,7 @@
 name: GarlicTransferIOS
 options:
   deploymentTarget:
-    iOS: '15.0'
+    iOS: '17.0'
 packages:
   GarlicCore:
     path: .
