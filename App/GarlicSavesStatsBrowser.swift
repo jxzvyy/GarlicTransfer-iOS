@@ -14,7 +14,7 @@ struct GarlicSavesStatsBrowser:View {
     private let url=URL(string:"https://garlicsaves.com/stats")!
 
     var body:some View {
-        NavigationView {
+        NavigationStack {
             VStack(spacing:0) {
                 if failed {
                     ContentUnavailableView {

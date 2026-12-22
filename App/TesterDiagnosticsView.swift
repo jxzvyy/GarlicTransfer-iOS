@@ -144,7 +144,7 @@ private struct TesterReportDocument:FileDocument {
                             Toggle("Include diagnostic and activity logs",isOn:$logs)
                         }
                         Text("Review the report before sharing. Do not enter account IDs, tokens, console names or other private details.").garlicFont(.caption).foregroundStyle(.secondary)
-                        NavigationLink("Preview report"){ScrollView{Text(report).font(.system(.caption,design:.monospaced)).textSelection(.enabled).padding()}.navigationTitle("Report preview")}
+                        NavigationLink("Preview report",value:SettingsPage.reportPreview(report))
                         Button("Copy bug report"){UIPasteboard.general.string=report}
                         if let url=FeedbackReport.issueURL(bug:true,backend:model.useLocalWorker ? "Local JB Worker" : "GarlicSaves",proxyEnabled:!model.proxyAddress.isEmpty) {
                             Text("Preview and copy your report, then paste it into the GitHub issue. Nothing is submitted automatically.").garlicFont(.caption).foregroundStyle(.secondary)

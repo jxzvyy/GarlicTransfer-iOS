@@ -119,7 +119,7 @@ import GarlicCore
         onQueued()
     }
     var body:some View {
-        NavigationView {
+        NavigationStack {
             Form {
                 Group {
                 Section("Original save") {
@@ -649,7 +649,7 @@ import GarlicCore
     }
 
     var body:some View {
-        NavigationView {
+        NavigationStack {
             List {
                 Group {
                 Section {
@@ -857,7 +857,7 @@ import GarlicCore
         model.psnAccounts.accounts.first{$0.id==account}?.accountID ?? manual.trimmingCharacters(in:.whitespacesAndNewlines).lowercased()
     }
     var body:some View {
-        NavigationView {
+        NavigationStack {
             Form {
                 Section("Target account") {
                     Picker("Account",selection:$account) {

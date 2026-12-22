@@ -36,10 +36,10 @@ import GarlicCore
                     }.garlicFont(.caption)
                 }
                 Section("Worker configuration") {
-                    NavigationLink {LocalJBWorkerSettingsView(model:model,volunteerSetup:true)} label:{
+                    NavigationLink(value:SettingsPage.volunteerSetup) label:{
                         Label("Configure JB PS5",systemImage:"network")
                     }
-                    NavigationLink {VolunteerWorkerConfigurationView(model:model)} label:{
+                    NavigationLink(value:SettingsPage.volunteerConfiguration) label:{
                         Label("Volunteer worker configuration",systemImage:"slider.horizontal.3")
                     }
                 }
@@ -73,10 +73,10 @@ import GarlicCore
                     Text(model.localized(privacyMode ? "Hidden in Privacy mode" : model.volunteerStatus)).garlicFont(.caption).foregroundStyle(.secondary)
                 }
                 Section {
-                    NavigationLink {VolunteerWorkerLogView(model:model)} label:{
+                    NavigationLink(value:SettingsPage.volunteerLog) label:{
                         Label("Volunteer Worker Logs",systemImage:"terminal")
                     }
-                    NavigationLink {WorkerLiveLogView(model:model)} label:{
+                    NavigationLink(value:SettingsPage.liveWorkerLog) label:{
                         Label("Live Worker Logs",systemImage:"waveform.path")
                     }
                 }
@@ -114,7 +114,7 @@ import GarlicCore
     }
 }
 
-@MainActor private struct VolunteerWorkerLogView:View {
+@MainActor struct VolunteerWorkerLogView:View {
     @Environment(\.garlicScreenPalette) private var palette
     @AppStorage("privacyMode") private var privacyMode=false
     @ObservedObject var model:Model
@@ -172,7 +172,7 @@ private struct VolunteerConfigDocument:FileDocument {
         FileWrapper(regularFileWithContents:Data(content.utf8))
     }
 }
-@MainActor private struct VolunteerWorkerConfigurationView:View {
+@MainActor struct VolunteerWorkerConfigurationView:View {
     @Environment(\.garlicScreenPalette) private var palette
     @ObservedObject var model:Model
     @AppStorage("volunteerConfigPollInterval") private var pollInterval=60
@@ -323,7 +323,7 @@ private struct VolunteerConfigDocument:FileDocument {
         .navigationTitle("Volunteer worker configuration")
         .sheet(isPresented:$showKeyPage) {VolunteerKeyBrowser().ignoresSafeArea()}
         .sheet(isPresented:$showConfigEditor,onDismiss:{editedConfigText=""}) {
-            NavigationView {
+            NavigationStack {
                 List {
                     Section {
                         TextEditor(text:$editedConfigText)

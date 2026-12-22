@@ -281,7 +281,7 @@ struct ReportLogView:View {
     }
 
     var body:some View {
-        NavigationView {
+        NavigationStack {
             Form {
                 Section("Device Information") {
                     Text(verbatim:metadata)
@@ -511,8 +511,8 @@ struct ReportLogView:View {
                 if !model.cacheStatus.isEmpty {Text(model.localized(privacyMode ? "Hidden in Privacy mode" : model.cacheStatus)).garlicFont(.caption).foregroundStyle(.secondary)}
             }
             Section("Diagnostics") {
-                NavigationLink("Upload History"){ReportLogView(model:model,uploadsOnly:true)}
-                NavigationLink("Activity log"){ReportLogView(model:model)}
+                NavigationLink("Upload History",value:SettingsPage.uploadHistory)
+                NavigationLink("Activity log",value:SettingsPage.activityLog)
                 Picker("Activity log retention",selection:Binding(get:{model.activityLogRetention},set:{model.setActivityLogRetention($0)})) {
                     ForEach(ActivityLogRetention.allCases,id:\.self){policy in
                         Text(LocalizedStringKey(policy.rawValue)).tag(policy)
