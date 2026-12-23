@@ -1593,3 +1593,11 @@
 "This requests a public release only if every server-side gate passes." = "只有通过服务器端所有发布条件，才会请求公开发布。";
 "Developer" = "开发者";
 "Checking developer builds…" = "正在检查开发版本…";
+
+"Checking destination PS5 account…" = "正在检查目标 PS5 账户…";
+"Refresh PS5 accounts and metadata" = "刷新 PS5 账户和元数据";
+"Invalid target account." = "目标账户无效。";
+"Select one game and one target account per transfer." = "每次传输请选择一个游戏和一个目标账户。";
+"Target account not found on paired PS5. Refresh metadata or encrypt/resign for the correct PSN account." = "在已配对的 PS5 上未找到目标账户。请刷新元数据，或为正确的 PSN 账户加密或重新签名。";
+"Ambiguous or invalid target PS5 user." = "目标 PS5 用户不明确或无效。";
+"Unable to verify the destination PS5 account. Refresh PS5 accounts and metadata." = "无法验证目标 PS5 账户。请刷新 PS5 账户和元数据。";

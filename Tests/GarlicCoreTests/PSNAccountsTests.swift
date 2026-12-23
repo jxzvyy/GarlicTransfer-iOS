@@ -126,6 +126,23 @@ final class ConsoleAccountIdentityTests:XCTestCase {
         XCTAssertThrowsError(try ConsoleAccountIdentity.uniqueUploadUser("0000000000000000",rows:[row("1",nil,"0")]))
         XCTAssertEqual(try ConsoleAccountIdentity.uniqueUploadUser("ffffffffffffffff",rows:[row("7",nil,"18446744073709551615")]).id,"00000007")
     }
+    func testProcessedAndImportedUploadAccountSelection()throws {
+        let target="efcdab8967452301"
+        XCTAssertEqual(try ConsoleAccountIdentity.targetUploadAccount([target]),target)
+        XCTAssertEqual(try ConsoleAccountIdentity.targetUploadAccount([target,target.uppercased()]),target)
+        for invalid in [[],["0000000000000000"],["bad"],[target,"0123456789abcdef"]] {
+            XCTAssertThrowsError(try ConsoleAccountIdentity.targetUploadAccount(invalid))
+        }
+    }
+    func testUploadAccountRefreshAndWhitespaceMatchDownloadIdentity()throws {
+        let target="efcdab8967452301"
+        let stale=[ConsoleAccountIdentity.CatalogueUser(userID:"1",name:"Other",uuid:"1111111111111111",numeric:nil)]
+        let refreshed=stale+[.init(userID:"2",name:"Target",uuid:" 0123456789ABCDEF ",numeric:nil)]
+        XCTAssertThrowsError(try ConsoleAccountIdentity.uniqueUploadUser(target,rows:stale))
+        XCTAssertEqual(try ConsoleAccountIdentity.uniqueUploadUser(target,rows:refreshed).id,"00000002")
+        XCTAssertEqual(ConsoleAccountIdentity.workerID(uuid:nil,numeric:" 81985529216486895 "),target)
+        XCTAssertThrowsError(try ConsoleAccountIdentity.uniqueUploadUser("0123456789abcdef",rows:refreshed))
+    }
     func testLocalUserIDFormats() {
         XCTAssertEqual(ConsoleAccountIdentity.localUserID("287454020"),"11223344")
         XCTAssertEqual(ConsoleAccountIdentity.localUserID("-1"),"ffffffff")

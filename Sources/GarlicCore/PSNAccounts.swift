@@ -15,10 +15,10 @@ public enum ConsoleAccountIdentity {
         return String(format:"%08x",value)
     }
     public static func canonical(uuid:String?,numeric:String?) -> String? {
-        if let uuid, AccountID.valid(uuid), uuid != "0000000000000000" {
+        if let uuid=uuid?.trimmingCharacters(in:.whitespacesAndNewlines), AccountID.valid(uuid), uuid != "0000000000000000" {
             return uuid.lowercased()
         }
-        guard let numeric else {return nil}
+        guard let numeric=numeric?.trimmingCharacters(in:.whitespacesAndNewlines) else {return nil}
         let value:UInt64
         if let signed=Int64(numeric) {value=UInt64(bitPattern:signed)}
         else if let unsigned=UInt64(numeric) {value=unsigned}
@@ -31,6 +31,18 @@ public enum ConsoleAccountIdentity {
     }
     public static func matchesWorkerID(_ expected:String,uuid:String?,numeric:String?) -> Bool {
         workerID(uuid:uuid,numeric:numeric)==expected.lowercased()
+    }
+    /// All processed and imported results in a transfer must belong to one
+    /// nonzero worker-format account. Do not infer or reverse an entered ID.
+    public static func targetUploadAccount(_ accounts:[String])throws->String {
+        let normalized=accounts.map{$0.lowercased()}
+        guard let first=normalized.first,normalized.allSatisfy({AccountID.valid($0) && $0 != "0000000000000000"}) else {
+            throw WorkerError.invalid("Invalid target account.")
+        }
+        guard normalized.allSatisfy({$0==first}) else {
+            throw WorkerError.invalid("Select one game and one target account per transfer.")
+        }
+        return first
     }
     public struct CatalogueUser:Sendable {
         public let userID:String?

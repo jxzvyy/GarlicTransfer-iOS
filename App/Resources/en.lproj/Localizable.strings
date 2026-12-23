@@ -1593,3 +1593,11 @@
 "This requests a public release only if every server-side gate passes." = "This requests a public release only if every server-side gate passes.";
 "Developer" = "Developer";
 "Checking developer builds…" = "Checking developer builds…";
+
+"Checking destination PS5 account…" = "Checking destination PS5 account…";
+"Refresh PS5 accounts and metadata" = "Refresh PS5 accounts and metadata";
+"Invalid target account." = "Invalid target account.";
+"Select one game and one target account per transfer." = "Select one game and one target account per transfer.";
+"Target account not found on paired PS5. Refresh metadata or encrypt/resign for the correct PSN account." = "Target account not found on paired PS5. Refresh metadata or encrypt/resign for the correct PSN account.";
+"Ambiguous or invalid target PS5 user." = "Ambiguous or invalid target PS5 user.";
+"Unable to verify the destination PS5 account. Refresh PS5 accounts and metadata." = "Unable to verify the destination PS5 account. Refresh PS5 accounts and metadata.";

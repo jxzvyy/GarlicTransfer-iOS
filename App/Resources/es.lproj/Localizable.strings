@@ -1593,3 +1593,11 @@
 "This requests a public release only if every server-side gate passes." = "Esto solicita una publicación pública solo si se cumplen todos los controles del servidor.";
 "Developer" = "Desarrollador";
 "Checking developer builds…" = "Comprobando compilaciones de desarrollo…";
+
+"Checking destination PS5 account…" = "Comprobando la cuenta de destino de PS5…";
+"Refresh PS5 accounts and metadata" = "Actualizar cuentas y metadatos de PS5";
+"Invalid target account." = "Cuenta de destino no válida.";
+"Select one game and one target account per transfer." = "Selecciona un juego y una cuenta de destino por transferencia.";
+"Target account not found on paired PS5. Refresh metadata or encrypt/resign for the correct PSN account." = "No se encontró la cuenta de destino en la PS5 vinculada. Actualiza los metadatos o cifra o vuelve a firmar para la cuenta PSN correcta.";
+"Ambiguous or invalid target PS5 user." = "Usuario de destino de PS5 ambiguo o no válido.";
+"Unable to verify the destination PS5 account. Refresh PS5 accounts and metadata." = "No se pudo verificar la cuenta de destino de PS5. Actualiza las cuentas y los metadatos de PS5.";

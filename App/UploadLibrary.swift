@@ -224,6 +224,16 @@ enum UploadLibrary {
         }
         return try ConsoleAccountIdentity.uniqueUploadUser(account,rows:rows)
     }
+    /// Read the same private catalogue with the same resolver used by actual
+    /// upload preparation. The scratch copy never modifies the cached metadata.
+    static func validateDestinationAccount(_ account:String,context:ConsoleUploadContext.Context,root:URL)throws {
+        try Task.checkCancellation()
+        let stage=root.appendingPathComponent(UUID().uuidString,isDirectory:true)
+        try FileManager.default.createDirectory(at:stage,withIntermediateDirectories:true,attributes:[.protectionKey:FileProtectionType.complete])
+        defer{try? FileManager.default.removeItem(at:stage)}
+        _=try externalUser(account,context:context,stage:stage)
+        try Task.checkCancellation()
+    }
     static func prepareExternal(_ inputs:[ExternalUploadInput],title:String,root:URL,context:ConsoleUploadContext.Context)throws->PreparedUpload {
         guard let first=inputs.first,inputs.count<=512,SaveOwner.validTitle(title),
               inputs.allSatisfy({$0.account==first.account}) else{throw WorkerError.invalid("Select one game and one target account per transfer.")}

@@ -380,6 +380,35 @@ import GarlicCore
     @State private var detectedTitles:[UUID:String]=[:]
     @State private var manualDestination=false
     @State private var confirmedOverride=false
+    private struct AccountCheckKey:Equatable {
+        let host:String
+        let account:String
+        let selection:Set<UUID>
+        let revision:UUID
+    }
+    private struct AccountCheck {
+        let key:AccountCheckKey
+        let error:String?
+    }
+    @State private var accountRevision=UUID()
+    @State private var accountCheck:AccountCheck?
+    private var selectedResults:[Item] {candidates.filter{selected.contains($0.id)}}
+    private var accountCheckKey:AccountCheckKey? {
+        guard !restoringOriginals,!selected.isEmpty,!showMetadataBrowse,
+              model.uploadConsolePaired,model.uploadMetadataAvailable,
+              let host=model.selectedConsole?.info.hostID,
+              selectedResults.count==selected.count,
+              let account=try? ConsoleAccountIdentity.targetUploadAccount(selectedResults.map(\.account)) else{return nil}
+        return .init(host:host,account:account,selection:selected,revision:accountRevision)
+    }
+    private var accountCheckPending:Bool {
+        guard let key=accountCheckKey else{return false}
+        return accountCheck?.key != key
+    }
+    private var accountReady:Bool {
+        guard let key=accountCheckKey,let check=accountCheck else{return false}
+        return check.key==key && check.error==nil
+    }
     private var selectedOriginals:[DownloadedFile] {originals.filter{selected.contains($0.id)}}
     private var selectionInspected:Bool {restoringOriginals || inspectedSelection==selected}
     private var selectionTitles:[UUID:String] {
@@ -417,14 +446,18 @@ import GarlicCore
                 reasons.append("Original save account does not match the destination console user.")
             }
         } else {
-            let results=candidates.filter{selected.contains($0.id)}
-            if results.contains(where:{!AccountID.valid($0.account) || model.resultURL($0)==nil}) {
+            if selectedResults.count != selected.count || selectedResults.contains(where:{model.resultURL($0)==nil}) {
                 reasons.append("Missing encrypted result or target account.")
+            }
+            do {_ = try ConsoleAccountIdentity.targetUploadAccount(selectedResults.map(\.account))}
+            catch {reasons.append(error.localizedDescription)}
+            if let key=accountCheckKey,let check=accountCheck,check.key==key,let error=check.error {
+                reasons.append(error)
             }
         }
         return reasons
     }
-    private var readyDestination:Bool {selectionInspected && readinessReasons.isEmpty && (!restoringOriginals || !overrideMismatch) && !model.transferFreeQueueBlocked}
+    private var readyDestination:Bool {selectionInspected && readinessReasons.isEmpty && (restoringOriginals ? !overrideMismatch : accountReady) && !model.transferFreeQueueBlocked && !showMetadataBrowse}
     private var editableDestination:Binding<String> {
         Binding(get:{effectiveDestination},set:{value in
             manualDestination=true;confirmedOverride=false;destinationTitle=value
@@ -727,6 +760,9 @@ import GarlicCore
                             if !selectionInspected && !selected.isEmpty {
                                 ProgressView()
                             }
+                            if accountCheckPending {
+                                HStack {ProgressView();Text("Checking destination PS5 account…").garlicFont(.caption)}
+                            }
                             if model.transferFreeQueueBlocked {
                                 Label("Free queue is full",systemImage:"exclamationmark.triangle.fill").garlicFont(.caption).foregroundStyle(.orange)
                             }
@@ -739,9 +775,9 @@ import GarlicCore
                         Button {
                             showMetadataBrowse=true
                         } label:{
-                            Label("Refresh PS5 Metadata",systemImage:"arrow.clockwise")
+                            Label("Refresh PS5 accounts and metadata",systemImage:"arrow.clockwise")
                         }.disabled(!model.canDownload || model.transferFreeQueueBlocked)
-                        if !model.uploadMetadataAvailable {
+                        if !model.uploadMetadataAvailable || (!restoringOriginals && !selected.isEmpty && !accountReady && !accountCheckPending) {
                             Text("Connect and browse the save list, then finish the session. No save download is required. Your selected saves are kept.")
                                 .garlicFont(.caption).foregroundStyle(.secondary)
                         }
@@ -755,7 +791,9 @@ import GarlicCore
                     }.buttonStyle(.borderedProminent).tint(palette.button ?? Color.accentColor)
                         .disabled(!readyDestination)
                     if !model.uploading {
-                        Text(model.displayStatus(model.uploadStatus,privateMode:privacyMode)).garlicFont(.caption).textSelection(.enabled)
+                        if readyDestination || model.uploadStatus != "Ready to start a prepared transfer." {
+                            Text(model.displayStatus(model.uploadStatus,privateMode:privacyMode)).garlicFont(.caption).textSelection(.enabled)
+                        }
                         DisclosureGroup("Report PS5 error") {
                             PrivacyTextField("PS5 error code (optional)",text:$ps5Error).textInputAutocapitalization(.characters).autocorrectionDisabled()
                             Button("Add error to log"){model.noteUploadConsoleError(ps5Error);ps5Error=""}.disabled(ps5Error.trimmingCharacters(in:.whitespacesAndNewlines).isEmpty)
@@ -825,12 +863,34 @@ import GarlicCore
         .sheet(isPresented:$showEncryptedImport) {
             EncryptedUploadImportView(model:model)
         }
-        .sheet(isPresented:$showMetadataBrowse,onDismiss:{model.didReturnFromMetadataBrowse()}) {
+        .sheet(isPresented:$showMetadataBrowse,onDismiss:{
+            accountRevision=UUID()
+            model.didReturnFromMetadataBrowse()
+        }) {
             DownloadView(model:model,onSaves:{showMetadataBrowse=false})
         }
         .onChange(of:candidateIDs) {_,ids in selected.formIntersection(ids)}
         .onChange(of:selected) {_,_ in
             manualDestination=false;confirmedOverride=false;destinationTitle=""
+        }
+        .task(id:accountCheckKey) {
+            guard let key=accountCheckKey else{accountCheck=nil;return}
+            accountCheck=nil
+            let error:String?
+            do {
+                try await model.validateUploadAccount(key.account,host:key.host)
+                error=nil
+            } catch WorkerError.invalid(let reason) where [
+                "Target account not found on paired PS5. Refresh metadata or encrypt/resign for the correct PSN account.",
+                "Ambiguous or invalid target PS5 user.",
+                "Invalid target account."
+            ].contains(reason) {
+                error=reason
+            } catch {
+                error="Unable to verify the destination PS5 account. Refresh PS5 accounts and metadata."
+            }
+            guard !Task.isCancelled,accountCheckKey==key else{return}
+            accountCheck=AccountCheck(key:key,error:error)
         }
         .task(id:selected) {
             let selection=selected

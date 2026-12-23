@@ -914,9 +914,22 @@ struct Item: Codable, QueueSubmissionEntry {
         guard UIApplication.shared.isProtectedDataAvailable,let host=selectedConsole?.info.hostID else{return false}
         return ConsoleUploadContext.isAvailable(root:downloadsRoot,host:host)
     }
+    /// Off-main-actor preflight. Preparation revalidates the account against
+    /// the current console context before any transfer can start.
+    func validateUploadAccount(_ account:String,host:String) async throws {
+        let downloads=downloadsRoot
+        let root=directory.appendingPathComponent("UploadStaging",isDirectory:true)
+        let work=Task.detached(priority:.utility) {
+            try Task.checkCancellation()
+            let context=try ConsoleUploadContext.load(root:downloads,host:host)
+            try UploadLibrary.validateDestinationAccount(account,context:context,root:root)
+        }
+        try await withTaskCancellationHandler(operation:{try await work.value},onCancel:{work.cancel()})
+    }
     func didReturnFromMetadataBrowse() {
         guard uploadMetadataAvailable else{return}
-        if uploadStatus.hasPrefix("No saved catalogue for the selected PS5") || uploadStatus.hasPrefix("Refresh PS5 metadata first") {
+        if uploadStatus.hasPrefix("No saved catalogue for the selected PS5") || uploadStatus.hasPrefix("Refresh PS5 metadata first") ||
+            uploadStatus.hasPrefix("Target account not found on paired PS5") || uploadStatus.hasPrefix("Ambiguous or invalid target PS5 user") {
             uploadStatus="Ready to start a prepared transfer."
         }
     }
@@ -1130,9 +1143,7 @@ struct Item: Codable, QueueSubmissionEntry {
                 inputs.append(UploadPreparationInput(original:original,result:url,originalManifest:manifest))
             }
         }
-        guard let expectedAccount=external.first?.account,external.allSatisfy({$0.account==expectedAccount}) else {
-            throw WorkerError.invalid("Select one game and one target account per transfer.")
-        }
+        let expectedAccount=try ConsoleAccountIdentity.targetUploadAccount(external.map(\.account))
         uploadStatus="Preparing transfer catalogue and images…"
         recordLog("Upload",uploadStatus)
         let useOriginal=inputs.count==selected.count && inputs.first.map{first in first.original.title==title && inputs.allSatisfy{$0.originalManifest==first.originalManifest && $0.original.owner==first.original.owner && $0.original.title==first.original.title}}==true
