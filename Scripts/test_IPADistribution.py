@@ -65,12 +65,19 @@ class DistributionTests(unittest.TestCase):
 
     def test_branding_is_scalable_svg(self):
         brand = Path(__file__).resolve().parents[1] / "Branding"
-        icon = ET.parse(brand / "AngelGarlic.svg").getroot()
         ns = {"svg": "http://www.w3.org/2000/svg"}
-        self.assertEqual(icon.attrib["viewBox"], "0 0 512 512")
-        self.assertTrue(icon.findall(".//svg:path", ns))
-        self.assertFalse(icon.findall(".//svg:image", ns))
-        self.assertFalse((brand / "AngelGarlic.png").exists())
+        for name in ("AngelGarlic", "ChristmasGarlic", "EnhancedGarlic"):
+            with self.subTest(icon=name):
+                icon = ET.parse(brand / f"{name}.svg").getroot()
+                self.assertEqual(icon.tag, "{http://www.w3.org/2000/svg}svg")
+                x, y, width, height = map(float, icon.attrib["viewBox"].split())
+                self.assertEqual((x, y), (0, 0))
+                self.assertEqual(width, height)
+                self.assertGreater(width, 0)
+                self.assertTrue(icon.findall(".//svg:path", ns))
+                self.assertFalse(icon.findall(".//svg:image", ns))
+                self.assertTrue((brand / f"{name}.webp").is_file())
+                self.assertFalse((brand / f"{name}.png").exists())
 
     def test_build_specific_filename(self):
         self.ipa = self.ipa.with_name("GarlicTransfer-iOS-0.4.23-b275.ipa")
