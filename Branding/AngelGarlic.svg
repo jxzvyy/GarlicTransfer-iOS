@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-labelledby="title">
+  <title id="title">Angel Garlic</title>
+  <defs>
+    <linearGradient id="background" x2="0" y2="1">
+      <stop stop-color="#1b2c40"/>
+      <stop offset=".65" stop-color="#14202e"/>
+      <stop offset="1" stop-color="#0e1721"/>
+    </linearGradient>
+    <radialGradient id="ambient">
+      <stop stop-color="#e8c976" stop-opacity=".2"/>
+      <stop offset=".65" stop-color="#c7ba89" stop-opacity=".09"/>
+      <stop offset="1" stop-color="#b69e63" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="bulb" x1="0" y1=".15" x2=".82" y2="1">
+      <stop stop-color="#fcfaf2"/>
+      <stop offset=".36" stop-color="#f1eadb"/>
+      <stop offset=".7" stop-color="#d3c7ab"/>
+      <stop offset="1" stop-color="#b6a78b"/>
+    </linearGradient>
+    <linearGradient id="leftClove" x1="0" y1=".2" x2="1" y2=".85">
+      <stop stop-color="#f5f1e5"/>
+      <stop offset=".51" stop-color="#fffdf6"/>
+      <stop offset="1" stop-color="#d2c5a9"/>
+    </linearGradient>
+    <linearGradient id="centerClove" x1="0" x2="1">
+      <stop stop-color="#f9f5e9"/>
+      <stop offset=".39" stop-color="#fffdf6"/>
+      <stop offset=".64" stop-color="#e4dcce"/>
+      <stop offset=".94" stop-color="#f5efdf"/>
+    </linearGradient>
+    <linearGradient id="rightClove" x1="0" x2="1" y2=".2">
+      <stop stop-color="#e9dfca"/>
+      <stop offset=".43" stop-color="#f3ead8"/>
+      <stop offset="1" stop-color="#cfc2a7"/>
+    </linearGradient>
+    <linearGradient id="baseShade" x2="0" y2="1">
+      <stop offset=".25" stop-color="#bfaf90" stop-opacity="0"/>
+      <stop offset="1" stop-color="#ac9c7d" stop-opacity=".65"/>
+    </linearGradient>
+    <linearGradient id="leaves" x2=".7" y2="1">
+      <stop stop-color="#8fbf66"/>
+      <stop offset="1" stop-color="#55953e"/>
+    </linearGradient>
+    <linearGradient id="halo" x1="0" y1="0" x2="1" y2=".25">
+      <stop stop-color="#f4c34d"/>
+      <stop offset=".46" stop-color="#ffeaa2"/>
+      <stop offset="1" stop-color="#efb83a"/>
+    </linearGradient>
+    <radialGradient id="eyes" cx=".38" cy=".18" r=".9">
+      <stop stop-color="#fff3ae"/>
+      <stop offset=".45" stop-color="#f6d458"/>
+      <stop offset="1" stop-color="#d99d13"/>
+    </radialGradient>
+    <filter id="glow" x="-.25" y="-.8" width="1.5" height="2.6">
+      <feGaussianBlur stdDeviation="6"/>
+    </filter>
+    <clipPath id="bulbClip">
+      <path d="M211 159C222 140 239 132 255 132C275 132 290 142 300 159C316 153 335 159 353 170C389 194 404 237 404 282C404 373 346 451 256 451C166 451 108 378 108 282C108 227 133 184 167 167C183 159 199 155 211 159Z"/>
+    </clipPath>
+  </defs>
+  <rect width="512" height="512" fill="#000"/>
+  <rect x="8" y="8" width="496" height="496" rx="112" fill="url(#background)"/>
+  <ellipse cx="256" cy="258" rx="216" ry="231" fill="url(#ambient)"/>
+  <g fill="none" stroke="#c7bda4" stroke-linecap="round" stroke-width="7">
+    <path d="M233 444C233 459 228 475 225 483"/>
+    <path d="M256 444L256 487"/>
+    <path d="M278 444C280 460 282 476 287 484"/>
+  </g>
+  <g clip-path="url(#bulbClip)">
+    <path d="M105 130H407V453H105Z" fill="url(#bulb)"/>
+    <path d="M211 154C177 143 141 181 128 211C103 269 116 354 156 405C179 434 204 446 233 451C209 407 202 359 203 293C203 230 207 191 219 159Z" fill="url(#leftClove)"/>
+    <path d="M299 156C335 146 370 184 386 218C413 280 399 350 363 403C345 429 315 445 281 451C297 405 302 352 302 298C302 231 303 190 293 161Z" fill="url(#rightClove)"/>
+    <path d="M215 152C225 137 239 129 255 129C276 129 291 138 299 159C304 209 302 259 302 303C303 369 289 428 276 451H235C216 418 207 366 207 303C207 239 209 189 215 152Z" fill="url(#centerClove)"/>
+    <path d="M133 210C121 275 130 361 165 405C184 430 202 442 226 450L210 431C176 413 154 379 145 332C136 292 134 249 141 210Z" fill="#c1b497" opacity=".19"/>
+    <path d="M379 210C393 269 383 353 347 405C329 431 308 443 285 450L300 432C335 406 359 373 369 330C377 293 378 248 371 210Z" fill="#c1b497" opacity=".16"/>
+    <path d="M105 130H407V453H105Z" fill="url(#baseShade)"/>
+  </g>
+  <g fill="none" stroke="url(#halo)" stroke-width="14">
+    <ellipse cx="256" cy="98" rx="102" ry="30" opacity=".42" filter="url(#glow)"/>
+    <path d="M154 98C154 81 200 68 256 68S358 81 358 98"/>
+  </g>
+  <g fill="url(#leaves)">
+    <path d="M250 137C243 103 226 78 191 51C179 42 190 34 197 38C230 54 253 81 267 119L272 137Z"/>
+    <path d="M260 137C264 96 285 62 315 40C322 34 334 42 327 51C302 84 294 106 289 136Z"/>
+  </g>
+  <path d="M154 98C154 115 200 130 256 130S358 115 358 98" fill="none" stroke="url(#halo)" stroke-width="14"/>
+  <g fill="url(#eyes)">
+    <path d="M189 274C190 288 198 294 207 294C216 294 224 286 224 274Z"/>
+    <path d="M288 274C289 288 297 294 306 294C315 294 323 286 323 274Z"/>
+  </g>
+  <g fill="none" stroke="#827760" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M185 274Q206 265 228 274M284 274Q305 265 327 274" stroke-width="7"/>
+    <path d="M223 338Q256 357 289 338" stroke-width="11"/>
+  </g>
+</svg>

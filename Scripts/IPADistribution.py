@@ -89,7 +89,10 @@ def source(path, info, privacy, permissions, repo, revision, date=None):
     require(info["CFBundleIdentifier"] == BUNDLE, "Unexpected bundle identifier")
     require(path.name in (f"GarlicTransfer-iOS-{version}.ipa", f"GarlicTransfer-iOS-{version}-b{build}.ipa"), "Unexpected IPA filename")
     site = f"https://github.com/{repo}"
-    icon = f"https://raw.githubusercontent.com/{repo}/{revision}/Branding/AngelGarlic.png"
+    # Signing apps may not decode SVG. Keep their raster icon on the immutable
+    # final revision containing the original PNG; current branding uses SVG.
+    icon = ("https://raw.githubusercontent.com/jxzvyy/GarlicTransfer-iOS/"
+            "5b5ae6900dbc5c599d19bc068da5f9a344934097/Branding/AngelGarlic.png")
     date = date or datetime.datetime.now(datetime.timezone.utc).date().isoformat()
     entry = {
         "version": version, "buildVersion": build, "date": date,

@@ -5,6 +5,7 @@ import stat
 import tempfile
 import unittest
 import zipfile
+import xml.etree.ElementTree as ET
 from pathlib import Path
 from IPADistribution import BUNDLE, source, validate
 
@@ -37,6 +38,11 @@ class DistributionTests(unittest.TestCase):
         metadata = source(self.ipa, info, privacy, ["test.entitlement"], repo, "a"*40, "2026-12-05")
         app = metadata["apps"][0]
         entry = app["versions"][0]
+        # SVG is the branding asset, but signing apps retain the exact PNG.
+        legacy_icon = ("https://raw.githubusercontent.com/jxzvyy/GarlicTransfer-iOS/"
+                       "5b5ae6900dbc5c599d19bc068da5f9a344934097/Branding/AngelGarlic.png")
+        self.assertEqual(metadata["iconURL"], legacy_icon)
+        self.assertEqual(app["iconURL"], legacy_icon)
         self.assertEqual(app["bundleIdentifier"], BUNDLE)
         self.assertEqual(entry["version"], "0.4.23")
         self.assertEqual(entry["buildVersion"], "275")
@@ -56,6 +62,15 @@ class DistributionTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "filename"):
             package_files(self.ipa.with_name("GarlicTransfer-iOS-0.4.23-b275.ipa"),
                           "0.4.23", "275", "42", repo, "stable", source_file)
+
+    def test_branding_is_scalable_svg(self):
+        brand = Path(__file__).resolve().parents[1] / "Branding"
+        icon = ET.parse(brand / "AngelGarlic.svg").getroot()
+        ns = {"svg": "http://www.w3.org/2000/svg"}
+        self.assertEqual(icon.attrib["viewBox"], "0 0 512 512")
+        self.assertTrue(icon.findall(".//svg:path", ns))
+        self.assertFalse(icon.findall(".//svg:image", ns))
+        self.assertFalse((brand / "AngelGarlic.png").exists())
 
     def test_build_specific_filename(self):
         self.ipa = self.ipa.with_name("GarlicTransfer-iOS-0.4.23-b275.ipa")
