@@ -85,7 +85,7 @@ jobs:
 
   tests:
     if: ${{ github.event_name != 'workflow_dispatch' || (!inputs.preview_only && inputs.promotion_check_run == '') }}
-    runs-on: macos-26
+    runs-on: ${{ github.ref == 'refs/heads/developer' && 'macos-15' || 'macos-26' }}
     steps:
       - uses: actions/checkout@v6
       - name: Select Xcode 26.3
@@ -103,7 +103,7 @@ jobs:
   build:
     if: ${{ github.event_name != 'pull_request' && (github.event_name != 'workflow_dispatch' || (!inputs.preview_only && inputs.promotion_check_run == '')) }}
     needs: tests
-    runs-on: macos-26
+    runs-on: ${{ github.ref == 'refs/heads/developer' && 'macos-15' || 'macos-26' }}
     outputs:
       version: ${{ steps.meta.outputs.version }}
       build: ${{ steps.meta.outputs.build }}
