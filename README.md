@@ -13,6 +13,7 @@
 > The final verified IPA is **0.4.30, build 587** from [Actions run #64](https://github.com/jxzvyy/GarlicTransfer-iOS/actions/runs/51930207036). Download it from the [final pre-release](https://github.com/jxzvyy/GarlicTransfer-iOS/releases/tag/v0.4.30-beta.1).
 >
 > If you'd like to continue the project, the full maintainer guide is in [`.github/MAINTAINER_GUIDE.md`](https://github.com/jxzvyy/GarlicTransfer-iOS/blob/developer/.github/MAINTAINER_GUIDE.md) on the `developer` branch. 
+>
 > Thank you for all the help and patience. I'm happy to answer questions when I'm around.
 
 <p align="center">
