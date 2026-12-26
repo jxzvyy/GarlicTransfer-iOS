@@ -5,6 +5,15 @@
   Download, manage, decrypt, encrypt, resign and transfer your saves.
 </p>
 
+> [!IMPORTANT]
+> **This repository is archived.**
+>
+> Hey everyone, I'm stepping back from maintaining the GarlicTransfer iOS port and archiving it. I jailbroke my own PS5, so this project doesn't spark my interest anymore. I'll still be around, but I won't be building or releasing the iOS app anymore.
+>
+> The final verified IPA is **0.4.30, build 587**, from [Actions run #64](https://github.com/jxzvyy/GarlicTransfer-iOS/actions/runs/51930207036). You can download it from the [final pre-release](https://github.com/jxzvyy/GarlicTransfer-iOS/releases/tag/v0.4.30-beta.1). The IPA is ad-hoc signed, so re-sign it before you install it.
+>
+> I left [.github/MAINTAINER_GUIDE.md](https://github.com/jxzvyy/GarlicTransfer-iOS/blob/developer/.github/MAINTAINER_GUIDE.md) on the `developer` branch so anyone can pick it up. Thank you for all the help and patience. I'm happy to answer questions when I'm around, but I won't be maintaining the port.
+
 <p align="center">
   <a href="https://github.com/jxzvyy/GarlicTransfer-ios/releases"><img src="https://img.shields.io/github/v/release/jxzvyy/GarlicTransfer-ios?style=flat" alt="Release"></a>
   <a href="https://github.com/jxzvyy/GarlicTransfer-ios/releases"><img src="https://img.shields.io/github/downloads/jxzvyy/GarlicTransfer-ios/total?style=flat&amp;color=brightgreen" alt="Downloads"></a>

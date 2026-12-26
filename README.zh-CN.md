@@ -5,6 +5,15 @@
   下载、管理、解密、加密、重新签名并传输游戏存档。
 </p>
 
+> [!IMPORTANT]
+> **此仓库已归档。**
+>
+> 大家好，我不再维护 GarlicTransfer iOS 移植版，并将仓库归档。我已经给自己的 PS5 越狱了，所以这个项目对我已经没有吸引力了。我还会在这里，但我不会再构建或发布 iOS 应用了。
+>
+> 最终验证的 IPA 是 **0.4.30，build 587**，来自 [Actions 运行 #64](https://github.com/jxzvyy/GarlicTransfer-iOS/actions/runs/51930207036)。你可以从[最终预发布版](https://github.com/jxzvyy/GarlicTransfer-iOS/releases/tag/v0.4.30-beta.1)下载。该 IPA 使用临时签名（ad-hoc），安装前请重新签名。
+>
+> 我把 [.github/MAINTAINER_GUIDE.md](https://github.com/jxzvyy/GarlicTransfer-iOS/blob/developer/.github/MAINTAINER_GUIDE.md) 留在了 `developer` 分支，方便任何人接手这个项目。感谢大家的帮助和耐心。我偶尔在线时愿意回答问题，但不会再维护这个移植版。
+
 <p align="center">
   <a href="https://github.com/jxzvyy/GarlicTransfer-ios/releases"><img src="https://img.shields.io/github/v/release/jxzvyy/GarlicTransfer-ios?style=flat" alt="Release"></a>
   <a href="https://github.com/jxzvyy/GarlicTransfer-ios/releases"><img src="https://img.shields.io/github/downloads/jxzvyy/GarlicTransfer-ios/total?style=flat&amp;color=brightgreen" alt="Downloads"></a>

@@ -5,6 +5,15 @@
   Descarga, organiza, descifra, cifra, reasigna y transfiere tus partidas guardadas.
 </p>
 
+> [!IMPORTANT]
+> **Este repositorio está archivado.**
+>
+> Hola a todos: dejo el mantenimiento de la versión de GarlicTransfer para iOS y archivo el repositorio. Le hice jailbreak a mi propia PS5, así que este proyecto ya no me despierta interés. Seguiré por aquí, pero ya no crearé ni publicaré más versiones de la app para iOS.
+>
+> El IPA final verificado es la versión **0.4.30, build 587**, de la [ejecución #64 de Actions](https://github.com/jxzvyy/GarlicTransfer-iOS/actions/runs/51930207036). Puedes descargarlo desde la [versión preliminar final](https://github.com/jxzvyy/GarlicTransfer-iOS/releases/tag/v0.4.30-beta.1). El archivo tiene firma ad hoc, así que vuelve a firmarlo antes de instalarlo.
+>
+> Dejé [.github/MAINTAINER_GUIDE.md](https://github.com/jxzvyy/GarlicTransfer-iOS/blob/developer/.github/MAINTAINER_GUIDE.md) en la rama `developer` para que cualquiera pueda continuar el proyecto. Gracias por toda la ayuda y paciencia. Con gusto responderé preguntas cuando esté por aquí, pero ya no mantendré la versión para iOS.
+
 <p align="center">
   <a href="https://github.com/jxzvyy/GarlicTransfer-ios/releases"><img src="https://img.shields.io/github/v/release/jxzvyy/GarlicTransfer-ios?style=flat" alt="Release"></a>
   <a href="https://github.com/jxzvyy/GarlicTransfer-ios/releases"><img src="https://img.shields.io/github/downloads/jxzvyy/GarlicTransfer-ios/total?style=flat&amp;color=brightgreen" alt="Downloads"></a>

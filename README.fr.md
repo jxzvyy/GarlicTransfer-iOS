@@ -5,6 +5,15 @@
   Téléchargez, classez, déchiffrez, chiffrez, réattribuez et transférez vos sauvegardes.
 </p>
 
+> [!IMPORTANT]
+> **Ce dépôt est archivé.**
+>
+> Bonjour à tous, je me retire de la maintenance de l'adaptation de GarlicTransfer pour iOS et j'archive le dépôt. J'ai jailbreaké ma propre PS5, donc ce projet ne m'intéresse plus. Je resterai dans les parages, mais je ne compilerai ni ne publierai plus l'app iOS.
+>
+> Le fichier IPA final vérifié est la version **0.4.30, build 587**, issue de l'[exécution #64 d'Actions](https://github.com/jxzvyy/GarlicTransfer-iOS/actions/runs/51930207036). Vous pouvez le télécharger depuis la [préversion finale](https://github.com/jxzvyy/GarlicTransfer-iOS/releases/tag/v0.4.30-beta.1). Le fichier est signé de façon ad hoc, vous devez donc le re-signer avant de l'installer.
+>
+> J'ai laissé [.github/MAINTAINER_GUIDE.md](https://github.com/jxzvyy/GarlicTransfer-iOS/blob/developer/.github/MAINTAINER_GUIDE.md) sur la branche `developer` pour que n'importe qui puisse reprendre le projet. Merci pour toute l'aide et la patience. Je répondrai volontiers aux questions quand je serai là, mais je ne maintiendrai plus cette adaptation.
+
 <p align="center">
   <a href="https://github.com/jxzvyy/GarlicTransfer-ios/releases"><img src="https://img.shields.io/github/v/release/jxzvyy/GarlicTransfer-ios?style=flat" alt="Release"></a>
   <a href="https://github.com/jxzvyy/GarlicTransfer-ios/releases"><img src="https://img.shields.io/github/downloads/jxzvyy/GarlicTransfer-ios/total?style=flat&amp;color=brightgreen" alt="Downloads"></a>
