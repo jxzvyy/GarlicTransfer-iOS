@@ -1993,15 +1993,13 @@ struct Item: Codable, QueueSubmissionEntry {
         }
         do {
             try FileManager.default.createDirectory(at:directory,withIntermediateDirectories:true,attributes:[.protectionKey:FileProtectionType.completeUntilFirstUserAuthentication])
-            if FileManager.default.fileExists(atPath:checkpoint.path) {
-                items=try JSONDecoder().decode([Item].self,from:Data(contentsOf:checkpoint))
-                if FileManager.default.fileExists(atPath:acceptanceReceipt.path) {
-                    let receipt=try JSONDecoder().decode(QueueSubmissionCheckpoint.Acceptance.self,from:Data(contentsOf:acceptanceReceipt))
-                    if let recovered=try receipt.applying(to:items) {
-                        items=recovered
-                        acceptanceNeedsCheckpoint=true
-                    }
-                }
+            let fm=FileManager.default
+            let saved=fm.fileExists(atPath:checkpoint.path) ? try JSONDecoder().decode([Item].self,from:Data(contentsOf:checkpoint)) : nil
+            let receipt=fm.fileExists(atPath:acceptanceReceipt.path) ? try JSONDecoder().decode(QueueSubmissionCheckpoint.Acceptance.self,from:Data(contentsOf:acceptanceReceipt)) : nil
+            let restored=try QueueSubmissionCheckpoint.restore(saved,receipt:receipt)
+            items=restored.items
+            acceptanceNeedsCheckpoint=restored.needsCheckpoint
+            if saved != nil {
                 QueueResultCommit.removeUnreferenced(in:directory,ids:items.map(\.id),outputs:Set(items.compactMap(\.output)))
             }
         } catch { status = "Cannot read queue: \(error.localizedDescription)"; queueAvailable = false }

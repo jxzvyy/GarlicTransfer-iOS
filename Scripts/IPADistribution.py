@@ -60,6 +60,9 @@ def validate(path, version, build):
         executable = info.get("CFBundleExecutable", "")
         require(isinstance(executable, str) and executable and "/" not in executable
                 and prefix + executable in archive.namelist(), "Missing app executable")
+        binary = archive.getinfo(prefix + executable)
+        require(binary.file_size > 0 and stat.S_IFMT(binary.external_attr >> 16) in (0, stat.S_IFREG),
+                "Empty or invalid app executable")
         privacy = {}
         for name in archive.namelist():
             if name == prefix + "Info.plist" or (name.startswith(prefix) and name.endswith(".appex/Info.plist")):
