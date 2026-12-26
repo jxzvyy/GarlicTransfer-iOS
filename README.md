@@ -8,11 +8,11 @@
 > [!IMPORTANT]
 > **This repository is archived.**
 >
-> Hey everyone, I'm stepping back from maintaining the GarlicTransfer iOS port and archiving it. This project doesn't spark my interest anymore. I'll still be around, but I won't be building or releasing the iOS app anymore.
+> This project no longer sparks my interest, so I'm stepping back from maintaining the GarlicTransfer iOS port. I'll still be around, but I won't build or release the iOS app anymore.
 >
-> The final verified IPA is **0.4.30, build 587**, from [Actions run #64](https://github.com/jxzvyy/GarlicTransfer-iOS/actions/runs/51930207036). You can download it from the [final pre-release](https://github.com/jxzvyy/GarlicTransfer-iOS/releases/tag/v0.4.30-beta.1).
+> The final verified IPA is **0.4.30, build 587** from [Actions run #64](https://github.com/jxzvyy/GarlicTransfer-iOS/actions/runs/51930207036). Download it from the [final pre-release](https://github.com/jxzvyy/GarlicTransfer-iOS/releases/tag/v0.4.30-beta.1).
 >
-> I left [.github/MAINTAINER_GUIDE.md](https://github.com/jxzvyy/GarlicTransfer-iOS/blob/developer/.github/MAINTAINER_GUIDE.md) on the `developer` branch so anyone can pick it up. Thank you for all the help and patience. I'm happy to answer questions when I'm around, but I won't be maintaining the port.
+> If you'd like to continue the project, the full maintainer guide is in [`.github/MAINTAINER_GUIDE.md`](https://github.com/jxzvyy/GarlicTransfer-iOS/blob/developer/.github/MAINTAINER_GUIDE.md) on the `developer` branch. Thank you for all the help and patience. I'm happy to answer questions when I'm around.
 
 <p align="center">
   <a href="https://github.com/jxzvyy/GarlicTransfer-ios/releases"><img src="https://img.shields.io/github/v/release/jxzvyy/GarlicTransfer-ios?style=flat&amp;include_prereleases" alt="Release"></a>
