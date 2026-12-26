@@ -14,7 +14,7 @@
 >
 > If you'd like to continue the project, the full maintainer guide is in [`.github/MAINTAINER_GUIDE.md`](https://github.com/jxzvyy/GarlicTransfer-iOS/blob/developer/.github/MAINTAINER_GUIDE.md) on the `developer` branch. 
 >
-> Thank you for all the help and patience. I'm happy to answer questions when I'm around.
+> Thank you for all the help and patience.
 
 <p align="center">
   <a href="https://github.com/jxzvyy/GarlicTransfer-ios/releases"><img src="https://img.shields.io/github/v/release/jxzvyy/GarlicTransfer-ios?style=flat&amp;include_prereleases" alt="Release"></a>
