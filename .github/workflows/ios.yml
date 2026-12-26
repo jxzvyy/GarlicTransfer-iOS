@@ -35,6 +35,10 @@ on:
       promotion_check_run:
         type: string
         default: ''
+      runner:
+        type: choice
+        options: [macos-15-intel, macos-26-intel, macos-15, macos-26]
+        default: macos-15-intel
 
 permissions:
   contents: read
@@ -85,7 +89,7 @@ jobs:
 
   tests:
     if: ${{ github.event_name != 'workflow_dispatch' || (!inputs.preview_only && inputs.promotion_check_run == '') }}
-    runs-on: ${{ github.ref == 'refs/heads/developer' && 'macos-15-intel' || 'macos-26' }}
+    runs-on: ${{ github.event_name == 'workflow_dispatch' && inputs.runner || (github.ref == 'refs/heads/developer' && 'macos-15-intel' || 'macos-26') }}
     steps:
       - uses: actions/checkout@v6
       - name: Select Xcode 26.3
@@ -105,7 +109,7 @@ jobs:
   build:
     if: ${{ github.event_name != 'pull_request' && (github.event_name != 'workflow_dispatch' || (!inputs.preview_only && inputs.promotion_check_run == '')) }}
     needs: tests
-    runs-on: ${{ github.ref == 'refs/heads/developer' && 'macos-15-intel' || 'macos-26' }}
+    runs-on: ${{ github.event_name == 'workflow_dispatch' && inputs.runner || (github.ref == 'refs/heads/developer' && 'macos-15-intel' || 'macos-26') }}
     outputs:
       version: ${{ steps.meta.outputs.version }}
       build: ${{ steps.meta.outputs.build }}
@@ -144,9 +148,17 @@ jobs:
           echo "build=$build" >> "$GITHUB_OUTPUT"
           echo "versioned_name=GarlicTransfer-iOS-$version-b$build" >> "$GITHUB_OUTPUT"
           echo "ordinary_name=GarlicTransfer-iOS-$version" >> "$GITHUB_OUTPUT"
+      - name: Install pinned XcodeGen
+        run: |
+          set -euo pipefail
+          curl -fsSL -o "$RUNNER_TEMP/xcodegen.zip" \
+            https://github.com/yonaskolb/XcodeGen/releases/download/2.49.1/xcodegen.zip
+          echo "85a9fc411a8d0c1679093b9cd56f6cc4d6b360758eb8a0819cc730e10730f63b  $RUNNER_TEMP/xcodegen.zip" | shasum -a 256 -c -
+          unzip -q "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP/xcodegen-dist"
+          sudo "$RUNNER_TEMP/xcodegen-dist/xcodegen/install.sh" /usr/local
+          xcodegen --version
       - name: Generate native project
         run: |
-          brew install xcodegen
           swift Scripts/GenerateAppIcon.swift
           xcodegen generate
       - name: Compile native iOS app
