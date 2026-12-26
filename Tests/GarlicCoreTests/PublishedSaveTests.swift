@@ -10,6 +10,12 @@ final class PublishedSaveTests: XCTestCase {
         return root
     }
 
+    func testDuplicateManifestIDsCannotSelectAnArbitraryOriginal() {
+        struct Record: Identifiable { let id: Int }
+        let entries = [1,2,3,2,4,3,2].map { Record(id: $0) }
+        XCTAssertEqual(PublishedSave.unambiguous(entries).map(\.id), [1,4])
+    }
+
     func testChangedCopyAtSamePathIsPreserved() throws {
         let root = try temporaryFolder()
         let original = root.appendingPathComponent("original")

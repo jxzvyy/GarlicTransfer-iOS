@@ -2,6 +2,15 @@ import Foundation
 
 /// Shared checks for Files copies. The container itself comes from FileManager.
 public enum PublishedSave {
+    public static func unambiguous<Entry: Identifiable>(_ entries: [Entry]) -> [Entry] {
+        var seen = Set<Entry.ID>()
+        var duplicates = Set<Entry.ID>()
+        for entry in entries where !seen.insert(entry.id).inserted {
+            duplicates.insert(entry.id)
+        }
+        return entries.filter { !duplicates.contains($0.id) }
+    }
+
     public static func directory(in root: URL, parts: [String], create: Bool) throws -> URL {
         var current = root
         let fm = FileManager.default

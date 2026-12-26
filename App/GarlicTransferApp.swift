@@ -1195,7 +1195,12 @@ struct Item: Codable, QueueSubmissionEntry {
                 recovered.append(file)
             }
         }
-        downloadedFiles=recovered
+        // Ambiguous IDs cannot identify a single source for upload or deletion.
+        // Keep all underlying files and omit every conflicting record.
+        downloadedFiles=PublishedSave.unambiguous(recovered)
+        if downloadedFiles.count != recovered.count {
+            recordLog("Files","Duplicate download identifiers found. Conflicting files were preserved and excluded from selection.")
+        }
     }
     @Published var pairingStatus = "" { didSet { recordLog("Pairing",pairingStatus) } }
     @Published var items: [Item] = []
@@ -2015,7 +2020,6 @@ struct Item: Codable, QueueSubmissionEntry {
         // Staging never contains the sole copy of a queued save or accepted job.
         try? FileManager.default.removeItem(at:saveIOStagingRoot)
         try? FileManager.default.removeItem(at:directory.appendingPathComponent("UploadStaging",isDirectory:true))
-        restoreDownloadedFiles()
         let defaults=UserDefaults.standard
         if let cached=defaults.string(forKey:"lastPS5HostID"),ConsoleInfo.isTransferSource(hostID:cached) {
             // Recover from an earlier build selecting the desktop source.
@@ -2043,6 +2047,7 @@ struct Item: Codable, QueueSubmissionEntry {
             activityLogNeedsPersist = !oldUploads.isEmpty
         }
         pruneActivityLogs()
+        restoreDownloadedFiles()
         recordLog("App","Opened")
         clearRevokedJobsIfIdle()
     }
@@ -4462,7 +4467,7 @@ private enum ActivityPage: Hashable { case log }
                         Button("Choose folder in Files"){openImport(.export)}
                     } label: {Label("Export Decrypted Game ZIP",systemImage:"archivebox")}
                     .disabled(model.busy || model.publishingFiles)
-                    Text(LocalizedStringKey(DeviceCopy.text("Exports all decrypted slots to Files → GarlicTransfer → Exports. Import this ZIP under Encrypt, not Decrypt. Limit 1 GiB."))).garlicFont(.caption).foregroundStyle(.secondary)
+                    Text(LocalizedStringKey(DeviceCopy.text("Exports all decrypted slots to Files → GarlicTransfer → Exports. Import this ZIP under Encrypt, not Decrypt. The ZIP must be smaller than 4 GiB."))).garlicFont(.caption).foregroundStyle(.secondary)
                     if model.exportingWorkspace {ProgressView("Creating ZIP…")}
                     if !model.workspaceStatus.isEmpty {Text(model.localized(privacyMode ? "Hidden in Privacy mode" : model.workspaceStatus)).garlicFont(.caption).textSelection(.enabled)}
                     if let url=model.workspaceExport {ShareLink(item:url){Label("Share Save ZIP",systemImage:"square.and.arrow.up")}}
@@ -4757,7 +4762,7 @@ private enum ActivityPage: Hashable { case log }
                             .disabled(model.busy || selected.isEmpty)
                     }
                 }
-                Text("One ZIP containing the original encrypted image filenames (up to 1 GiB). Individual exports remain available.").garlicFont(.caption).foregroundStyle(.secondary)
+                Text("One ZIP containing the original encrypted image filenames (under 4 GiB). Individual exports remain available.").garlicFont(.caption).foregroundStyle(.secondary)
             }
             if !model.completedBatchExportStatus.isEmpty {
                 Text(model.displayStatus(model.completedBatchExportStatus,privateMode:privacyMode)).garlicFont(.caption)

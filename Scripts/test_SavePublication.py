@@ -27,3 +27,12 @@ class SavePublicationTests(unittest.TestCase):
     def test_restore_validates_before_cleanup(self):
         restore = MODEL.split("let restored=try QueueSubmissionCheckpoint.restore(", 1)[1]
         self.assertLess(restore.index("items=restored.items"), restore.index("QueueResultCommit.removeUnreferenced"))
+
+    def test_export_copy_matches_classic_zip_ceiling(self):
+        self.assertIn("The ZIP must be smaller than 4 GiB.", MODEL)
+        self.assertNotIn("Limit 1 GiB.", MODEL)
+        snapshot = (APP / "SaveImportSnapshot.swift").read_text()
+        self.assertIn("within the 11 GB remote limit.", snapshot)
+        for strings in (APP / "Resources").glob("*.lproj/Localizable.strings"):
+            with self.subTest(language=strings.parent.name):
+                self.assertNotIn("Limit 1 GiB.", strings.read_text())

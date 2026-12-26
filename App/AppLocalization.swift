@@ -102,6 +102,7 @@ enum AppLocalization {
     // Filenames, user input and arbitrary service responses remain literal.
     private static let localFailures: Set<String> = [
         "The public download has changed. Move its copy in Files first.",
+        "Choose a nonempty file or ZIP within the 11 GB remote limit.",
         "Duplicate queue entry identifiers.",
         "Accepted job receipt found without its queue."
     ]
@@ -126,7 +127,7 @@ enum AppLocalization {
                     let operation = !key.hasPrefix("{0} · ") && ["decrypt", "encrypt", "resign"].contains(value.lowercased())
                     if operation {
                         result += bundle.localizedString(forKey: value.capitalized, value: value, table: nil)
-                    } else if (key == "Delete failed: {0}" || key == "Cannot read queue: {0}"), localFailures.contains(value) {
+                    } else if (key == "Import failed: {0}" || key == "Delete failed: {0}" || key == "Cannot read queue: {0}"), localFailures.contains(value) {
                         result += bundle.localizedString(forKey: value, value: value, table: nil)
                     } else {
                         result += value
