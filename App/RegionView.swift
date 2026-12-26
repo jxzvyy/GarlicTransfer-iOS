@@ -952,21 +952,21 @@ import GarlicCore
     private func refreshAccountCheck(_ key:AccountCheckKey?) async {
         guard let key else{accountCheck=nil;return}
         accountCheck=nil
-        let error:String?
+        let accountError:String?
         do {
             try await model.validateUploadAccount(key.account,host:key.host)
-            error=nil
+            accountError=nil
         } catch WorkerError.invalid(let reason) where [
             "Target account not found on paired PS5. Refresh metadata or encrypt/resign for the correct PSN account.",
             "Ambiguous or invalid target PS5 user.",
             "Invalid target account."
         ].contains(reason) {
-            error=reason
+            accountError=reason
         } catch {
-            error="Unable to verify the destination PS5 account. Refresh PS5 accounts and metadata."
+            accountError="Unable to verify the destination PS5 account. Refresh PS5 accounts and metadata."
         }
         guard !Task.isCancelled,accountCheckKey==key else{return}
-        accountCheck=AccountCheck(key:key,error:error)
+        accountCheck=AccountCheck(key:key,error:accountError)
     }
 
     private func inspectSelectedTitles(_ selection:Set<UUID>) async {
