@@ -10,14 +10,14 @@
 >
 > This project no longer sparks my interest, so I'm stepping back from maintaining the GarlicTransfer iOS port. I'll still be around, but I won't build or release the iOS app anymore.
 >
-> The final verified IPA is **0.4.30, build 587** from [Actions run #64](https://github.com/jxzvyy/GarlicTransfer-iOS/actions/runs/51930207036). Download it from the [final pre-release](https://github.com/jxzvyy/GarlicTransfer-iOS/releases/tag/v0.4.30-beta.1).
+> The final verified IPA is **0.4.30, build 587** from [Actions run #64](https://github.com/jxzvyy/GarlicTransfer-iOS/actions/runs/51930207036). Download it from the [final release](https://github.com/jxzvyy/GarlicTransfer-iOS/releases/tag/v0.4.30).
 >
 > If you'd like to continue the project, the full maintainer guide is in [`.github/MAINTAINER_GUIDE.md`](https://github.com/jxzvyy/GarlicTransfer-iOS/blob/developer/.github/MAINTAINER_GUIDE.md) on the `developer` branch. 
 >
 > Thank you for all the help and patience.
 
 <p align="center">
-  <a href="https://github.com/jxzvyy/GarlicTransfer-ios/releases"><img src="https://img.shields.io/github/v/release/jxzvyy/GarlicTransfer-ios?style=flat&amp;include_prereleases" alt="Release"></a>
+  <a href="https://github.com/jxzvyy/GarlicTransfer-ios/releases"><img src="https://img.shields.io/github/v/release/jxzvyy/GarlicTransfer-ios?style=flat" alt="Release"></a>
   <a href="https://github.com/jxzvyy/GarlicTransfer-ios/releases"><img src="https://img.shields.io/github/downloads/jxzvyy/GarlicTransfer-ios/total?style=flat&amp;color=brightgreen" alt="Downloads"></a>
   <img src="https://img.shields.io/badge/iOS%20%2F%20iPadOS-17%2B-3478F6?style=flat" alt="iOS and iPadOS 17+">
   <a href="LICENSE"><img src="https://img.shields.io/github/license/jxzvyy/GarlicTransfer-ios?style=flat&amp;color=blueviolet" alt="License"></a>
@@ -76,7 +76,7 @@ Your transfer console does not need to be jailbroken. The experimental local wor
 
 ### Manual installation
 
-1. Download the IPA from [Releases](https://github.com/jxzvyy/GarlicTransfer-iOS/releases/tag/v0.4.30-beta.1).
+1. Download the IPA from [Releases](https://github.com/jxzvyy/GarlicTransfer-iOS/releases/tag/v0.4.30).
 2. Sign and install it using your preferred signing method.
 3. Open GarlicTransfer and allow Local Network access.
 

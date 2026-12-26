@@ -10,12 +10,12 @@
 >
 > Bonjour à tous, je me retire de la maintenance de l'adaptation de GarlicTransfer pour iOS et j'archive le dépôt. Ce projet ne m'intéresse plus. Je resterai dans les parages, mais je ne compilerai ni ne publierai plus l'app iOS.
 >
-> Le fichier IPA final vérifié est la version **0.4.30, build 587**, issue de l'[exécution #64 d'Actions](https://github.com/jxzvyy/GarlicTransfer-iOS/actions/runs/51930207036). Vous pouvez le télécharger depuis la [préversion finale](https://github.com/jxzvyy/GarlicTransfer-iOS/releases/tag/v0.4.30-beta.1).
+> Le fichier IPA final vérifié est la version **0.4.30, build 587**, issue de l'[exécution #64 d'Actions](https://github.com/jxzvyy/GarlicTransfer-iOS/actions/runs/51930207036). Vous pouvez le télécharger depuis la [version finale](https://github.com/jxzvyy/GarlicTransfer-iOS/releases/tag/v0.4.30).
 >
 > J'ai laissé [.github/MAINTAINER_GUIDE.md](https://github.com/jxzvyy/GarlicTransfer-iOS/blob/developer/.github/MAINTAINER_GUIDE.md) sur la branche `developer` pour que n'importe qui puisse reprendre le projet. Merci pour toute l'aide et la patience. Je répondrai volontiers aux questions quand je serai là, mais je ne maintiendrai plus cette adaptation.
 
 <p align="center">
-  <a href="https://github.com/jxzvyy/GarlicTransfer-ios/releases"><img src="https://img.shields.io/github/v/release/jxzvyy/GarlicTransfer-ios?style=flat&amp;include_prereleases" alt="Release"></a>
+  <a href="https://github.com/jxzvyy/GarlicTransfer-ios/releases"><img src="https://img.shields.io/github/v/release/jxzvyy/GarlicTransfer-ios?style=flat" alt="Release"></a>
   <a href="https://github.com/jxzvyy/GarlicTransfer-ios/releases"><img src="https://img.shields.io/github/downloads/jxzvyy/GarlicTransfer-ios/total?style=flat&amp;color=brightgreen" alt="Downloads"></a>
   <img src="https://img.shields.io/badge/iOS%20%2F%20iPadOS-17%2B-3478F6?style=flat" alt="iOS and iPadOS 17+">
   <a href="LICENSE"><img src="https://img.shields.io/github/license/jxzvyy/GarlicTransfer-ios?style=flat&amp;color=blueviolet" alt="License"></a>
@@ -76,7 +76,7 @@ La console utilisée pour le transfert n'a pas besoin d'être jailbreakée. Le w
 
 ### Installation manuelle
 
-1. Téléchargez l'IPA depuis [Releases](https://github.com/jxzvyy/GarlicTransfer-iOS/releases/tag/v0.4.30-beta.1).
+1. Téléchargez l'IPA depuis [Releases](https://github.com/jxzvyy/GarlicTransfer-iOS/releases/tag/v0.4.30).
 2. Signez-le et installez-le avec la méthode de signature de votre choix.
 3. Ouvrez GarlicTransfer et autorisez l'accès au réseau local.
 
