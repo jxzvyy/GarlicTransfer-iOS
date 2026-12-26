@@ -682,224 +682,299 @@ import GarlicCore
     }
 
     var body:some View {
-        NavigationStack {
-            List {
-                Group {
-                Section {
-                    Label(model.uploadConsolePaired ? "Pairing approval saved" : "Pairing required",systemImage:model.uploadConsolePaired ? "checkmark.circle.fill" : "exclamationmark.circle")
-                        .foregroundStyle(model.uploadConsolePaired ? Color.green : Color.secondary)
-                        .garlicFont(.subheadline)
+        reviewNavigation
+            .onAppear {
+                model.setUploadReviewActive(true)
+                if !initializedSelection {
+                    selected=model.lastUploadSelection.intersection(candidateIDs)
+                    initializedSelection=true
                 }
-                if model.showTransferFreeQueueNotice && !model.uploading {
-                    Section {FreeQueueNotice(model:model)}
-                }
-                Section("Imported encrypted saves") {
-                    Button {showEncryptedImport=true} label:{
-                        Label("Import encrypted saves",systemImage:"folder.badge.plus")
-                    }.disabled(!model.canManageSaves)
-                    if !model.uploadImportStatus.isEmpty {
-                        Text(model.displayStatus(model.uploadImportStatus,privateMode:privacyMode)).garlicFont(.caption).foregroundStyle(.secondary)
-                    }
-                    if !importedCandidates.isEmpty {
-                        let ids=Set(importedCandidates.map(\.id))
-                        Text("\(ids.intersection(selected).count) of \(ids.count) saves selected").garlicFont(.caption).foregroundStyle(.secondary)
-                        groupedSaves(processedGroups(importedCandidates),original:false,imported:true) {item in
-                            VStack(alignment:.leading,spacing:5) {
-                                selectionRow(item.filename,id:item.id,original:false)
-                                if let url=model.resultURL(item) {ShareLink(item:url){Label("Export ZIP",systemImage:"square.and.arrow.up")}}
-                            }
-                        }
-                    }
-                }
-                Section("Processed saves") {
-                    if processedCandidates.isEmpty {Text("Encrypt or resign a save first.")}
-                    let ids=Set(processedCandidates.map(\.id))
-                    Text("\(ids.intersection(selected).count) of \(ids.count) saves selected").garlicFont(.caption).foregroundStyle(.secondary)
-                    groupedSaves(processedGroups(processedCandidates),original:false) {item in
-                        VStack(alignment:.leading,spacing:5) {
-                            selectionRow(item.filename,id:item.id,original:false)
-                            if let region=detectedTitles[item.id] ?? item.targetTitleID {Text("Destination: \(region)").garlicFont(.caption)}
-                            if let url=model.resultURL(item) {ShareLink(item:url){Label("Export ZIP",systemImage:"square.and.arrow.up")}}
-                        }
-                    }
-                }
-                Section("Downloaded PS5 Originals") {
-                    Text("\(originalIDs.intersection(selected).count) of \(originalIDs.count) saves selected").garlicFont(.caption).foregroundStyle(.secondary)
-                    groupedSaves(originalGroups,original:true) {file in
-                        selectionRow(file.name,id:file.id,original:true)
-                    }
-                }
-                Section("Destination") {
-                    DestinationTitleField(model:model,title:editableDestination).disabled(restoringOriginals || model.busy)
-                    if !selected.isEmpty && !selectionInspected {
-                        ProgressView()
-                    } else if knownTitles.count>1 {
-                        Text("Select saves for one game at a time.").garlicFont(.caption).foregroundStyle(.orange)
-                    } else if let automaticTitle {
-                        if !manualDestination {
-                            Label("Automatically detected",systemImage:"checkmark.circle.fill").garlicFont(.caption).foregroundStyle(.green)
-                        } else {
-                            Button("Use detected title ID") {
-                                destinationTitle=automaticTitle;manualDestination=false;confirmedOverride=false
-                            }.disabled(model.busy)
-                        }
-                    } else if !selected.isEmpty {
-                        Text("Some save title IDs could not be detected. Enter the destination manually.").garlicFont(.caption).foregroundStyle(.secondary)
-                    }
-                    if overrideMismatch {
-                        Text("The destination differs from the detected title. This changes the transfer location, not the save metadata.").garlicFont(.caption).foregroundStyle(.orange)
-                        Toggle("Confirm manual destination",isOn:$confirmedOverride).disabled(model.busy)
-                    }
-                }
-                Section("Transfer to PS5") {
-                    LabeledContent("Transfer Oracle",value:model.useLocalTransferOracle ? "Local JB Worker" : "GarlicSaves")
-                    if !model.uploading {
-                        if readyDestination {
-                            Label("Ready to transfer",systemImage:"checkmark.circle.fill").foregroundStyle(.green)
-                        } else {
-                            if !selectionInspected && !selected.isEmpty {
-                                ProgressView()
-                            }
-                            if accountCheckPending {
-                                HStack {ProgressView();Text("Checking destination PS5 account…").garlicFont(.caption)}
-                            }
-                            if model.transferFreeQueueBlocked {
-                                Label("Free queue is full",systemImage:"exclamationmark.triangle.fill").garlicFont(.caption).foregroundStyle(.orange)
-                            }
-                            ForEach(readinessReasons,id:\.self){reason in
-                                Label(model.displayStatus(reason,privateMode:privacyMode),systemImage:"exclamationmark.circle").garlicFont(.caption).foregroundStyle(.secondary)
-                            }
-                        }
-                    }
-                    if !model.uploading && model.uploadConsolePaired {
-                        Button {
-                            showMetadataBrowse=true
-                        } label:{
-                            Label("Refresh PS5 accounts and metadata",systemImage:"arrow.clockwise")
-                        }.disabled(!model.canDownload || model.transferFreeQueueBlocked)
-                        if !model.uploadMetadataAvailable || (!restoringOriginals && !selected.isEmpty && !accountReady && !accountCheckPending) {
-                            Text("Connect and browse the save list, then finish the session. No save download is required. Your selected saves are kept.")
-                                .garlicFont(.caption).foregroundStyle(.secondary)
-                        }
-                    }
-                    Button {
-                        if restoringOriginals {confirmOriginalRestore=true}
-                        else {confirmProcessedTransfer=true}
-                    } label:{
-                        Label("Start transfer to PS5",systemImage:"arrow.up.to.line")
-                            .frame(maxWidth:.infinity,minHeight:44)
-                    }.buttonStyle(.borderedProminent).tint(palette.button ?? Color.accentColor)
-                        .disabled(!readyDestination)
-                    if !model.uploading {
-                        if readyDestination || model.uploadStatus != "Ready to start a prepared transfer." {
-                            Text(model.displayStatus(model.uploadStatus,privateMode:privacyMode)).garlicFont(.caption).textSelection(.enabled)
-                        }
-                        DisclosureGroup("Report PS5 error") {
-                            PrivacyTextField("PS5 error code (optional)",text:$ps5Error).textInputAutocapitalization(.characters).autocorrectionDisabled()
-                            Button("Add error to log"){model.noteUploadConsoleError(ps5Error);ps5Error=""}.disabled(ps5Error.trimmingCharacters(in:.whitespacesAndNewlines).isEmpty)
-                        }
-                    }
-                }
+            }
+            .onDisappear {model.setUploadReviewActive(false)}
+            .task {
+                if !model.useLocalTransferOracle,model.officialHostedQueue {await model.refreshFreeQueue()}
+            }
+            .sheet(isPresented:$showEncryptedImport) {
+                EncryptedUploadImportView(model:model)
+            }
+            .sheet(isPresented:$showMetadataBrowse,onDismiss:{
+                accountRevision=UUID()
+                model.didReturnFromMetadataBrowse()
+            }) {
+                DownloadView(model:model,onSaves:{showMetadataBrowse=false})
+            }
+            .onChange(of:candidateIDs) {_,ids in selected.formIntersection(ids)}
+            .onChange(of:selected) {_,_ in
+                manualDestination=false;confirmedOverride=false;destinationTitle=""
+            }
+            .task(id:accountCheckKey) { await refreshAccountCheck(accountCheckKey) }
+            .task(id:selected) { await inspectSelectedTitles(selected) }
+    }
 
-                }.listRowBackground(palette.card)
-            }.garlicListBackground(palette.background)
-            .confirmationDialog(
-                LocalizedStringKey(model.existingUploadTitles(selected,destinationTitle:normalizedDestination).isEmpty ? "Confirm transfer to PS5" : "Existing saves detected"),
-                isPresented:$confirmProcessedTransfer,titleVisibility:.visible
-            ) {
-                Button("Send anyway"){sendSelected()}.disabled(model.transferFreeQueueBlocked)
-                Button("Cancel",role:.cancel){}
-            } message:{
-                if importedCandidates.contains(where:{selected.contains($0.id)}) {
-                    if model.existingUploadTitles(selected,destinationTitle:normalizedDestination).isEmpty {
-                        Text("Imported saves are transferred unchanged. Verify the original account and destination title. Resign or convert first if needed.") + Text("\n\n") + Text("PS5 Data Transfer may skip existing saves. Verify the destination and account, and keep original backups.")
-                    } else {
-                        Text("Imported saves are transferred unchanged. Verify the original account and destination title. Resign or convert first if needed.") + Text("\n\n") + Text("The last PS5 save list includes this game for the target account. Data Transfer may skip it. Back up the existing save and remove it on the PS5 only if you intend to replace it. The list may be outdated.")
+    // The review session belongs to the entire navigation stack, not
+    // its root list. Pushing the game picker must not reset the draft
+    // or re-enable automatic PS5 discovery.
+    private var reviewNavigation: some View {
+        NavigationStack {
+            reviewList
+                .navigationTitle("Upload Saves")
+                .toolbar{ToolbarItem(placement:.cancellationAction){Button("Close"){dismiss()}.disabled(model.uploading)}}
+                .interactiveDismissDisabled(model.uploading)
+                .safeAreaInset(edge:.bottom,spacing:0) {
+                    if model.uploading || !model.uploadLogs.isEmpty {
+                        CompactUploadLog(model:model)
                     }
-                } else if model.existingUploadTitles(selected,destinationTitle:normalizedDestination).isEmpty {
-                    Text("PS5 Data Transfer may skip existing saves. Verify the destination and account, and keep original backups.")
+                }
+        }
+    }
+
+    private var reviewList: some View {
+        List {
+            Group {
+                pairingSections
+                importedSavesSection
+                processedSavesSection
+                downloadedOriginalsSection
+                destinationSection
+                transferSection
+            }.listRowBackground(palette.card)
+        }
+        .garlicListBackground(palette.background)
+        .confirmationDialog(
+            LocalizedStringKey(hasNoExistingUploadTitles ? "Confirm transfer to PS5" : "Existing saves detected"),
+            isPresented:$confirmProcessedTransfer,titleVisibility:.visible
+        ) {
+            Button("Send anyway"){sendSelected()}.disabled(model.transferFreeQueueBlocked)
+            Button("Cancel",role:.cancel){}
+        } message:{
+            transferConfirmationMessage
+        }
+        .confirmationDialog("Confirm original PS5 account and console",isPresented:$confirmOriginalRestore,titleVisibility:.visible) {
+            Button("Send anyway"){sendSelected(confirmOriginalAccount:true)}.disabled(model.transferFreeQueueBlocked)
+            Button("Cancel",role:.cancel){}
+        } message:{
+            originalRestoreMessage
+        }
+        .alert("Delete local save?",isPresented:Binding(get:{deleteSaveID != nil},set:{if !$0 {deleteSaveID=nil}}),presenting:deleteSaveID) { id in
+            Button("Delete save and linked results",role:.destructive){
+                deleteSaveID=nil
+                Task{await model.deleteLocalSaves([id])}
+            }.disabled(!model.canDeleteSave(id))
+            Button("Cancel",role:.cancel){deleteSaveID=nil}
+        } message:{ id in
+            Text(model.deletionDescription([id]))
+        }
+    }
+
+    @ViewBuilder private var pairingSections: some View {
+        Section {
+            Label(model.uploadConsolePaired ? "Pairing approval saved" : "Pairing required",systemImage:model.uploadConsolePaired ? "checkmark.circle.fill" : "exclamationmark.circle")
+                .foregroundStyle(model.uploadConsolePaired ? Color.green : Color.secondary)
+                .garlicFont(.subheadline)
+        }
+        if model.showTransferFreeQueueNotice && !model.uploading {
+            Section {FreeQueueNotice(model:model)}
+        }
+    }
+
+    private var importedSavesSection: some View {
+        Section("Imported encrypted saves") {
+            Button {showEncryptedImport=true} label:{
+                Label("Import encrypted saves",systemImage:"folder.badge.plus")
+            }.disabled(!model.canManageSaves)
+            if !model.uploadImportStatus.isEmpty {
+                Text(model.displayStatus(model.uploadImportStatus,privateMode:privacyMode)).garlicFont(.caption).foregroundStyle(.secondary)
+            }
+            if !importedCandidates.isEmpty {
+                let ids=Set(importedCandidates.map(\.id))
+                Text("\(ids.intersection(selected).count) of \(ids.count) saves selected").garlicFont(.caption).foregroundStyle(.secondary)
+                groupedSaves(processedGroups(importedCandidates),original:false,imported:true) {item in
+                    importedRow(item)
+                }
+            }
+        }
+    }
+
+    private func importedRow(_ item:Item)->some View {
+        VStack(alignment:.leading,spacing:5) {
+            selectionRow(item.filename,id:item.id,original:false)
+            if let url=model.resultURL(item) {ShareLink(item:url){Label("Export ZIP",systemImage:"square.and.arrow.up")}}
+        }
+    }
+
+    private var processedSavesSection: some View {
+        Section("Processed saves") {
+            if processedCandidates.isEmpty {Text("Encrypt or resign a save first.")}
+            let ids=Set(processedCandidates.map(\.id))
+            Text("\(ids.intersection(selected).count) of \(ids.count) saves selected").garlicFont(.caption).foregroundStyle(.secondary)
+            groupedSaves(processedGroups(processedCandidates),original:false) {item in
+                processedRow(item)
+            }
+        }
+    }
+
+    private func processedRow(_ item:Item)->some View {
+        VStack(alignment:.leading,spacing:5) {
+            selectionRow(item.filename,id:item.id,original:false)
+            if let region=detectedTitles[item.id] ?? item.targetTitleID {Text("Destination: \(region)").garlicFont(.caption)}
+            if let url=model.resultURL(item) {ShareLink(item:url){Label("Export ZIP",systemImage:"square.and.arrow.up")}}
+        }
+    }
+
+    private var downloadedOriginalsSection: some View {
+        Section("Downloaded PS5 Originals") {
+            Text("\(originalIDs.intersection(selected).count) of \(originalIDs.count) saves selected").garlicFont(.caption).foregroundStyle(.secondary)
+            groupedSaves(originalGroups,original:true) {file in
+                originalRow(file)
+            }
+        }
+    }
+
+    private func originalRow(_ file:DownloadedFile)->some View {
+        selectionRow(file.name,id:file.id,original:true)
+    }
+
+    private var destinationSection: some View {
+        Section("Destination") {
+            DestinationTitleField(model:model,title:editableDestination).disabled(restoringOriginals || model.busy)
+            if !selected.isEmpty && !selectionInspected {
+                ProgressView()
+            } else if knownTitles.count>1 {
+                Text("Select saves for one game at a time.").garlicFont(.caption).foregroundStyle(.orange)
+            } else if let automaticTitle {
+                if !manualDestination {
+                    Label("Automatically detected",systemImage:"checkmark.circle.fill").garlicFont(.caption).foregroundStyle(.green)
                 } else {
-                    Text("The last PS5 save list includes this game for the target account. Data Transfer may skip it. Back up the existing save and remove it on the PS5 only if you intend to replace it. The list may be outdated.")
+                    Button("Use detected title ID") {
+                        destinationTitle=automaticTitle;manualDestination=false;confirmedOverride=false
+                    }.disabled(model.busy)
+                }
+            } else if !selected.isEmpty {
+                Text("Some save title IDs could not be detected. Enter the destination manually.").garlicFont(.caption).foregroundStyle(.secondary)
+            }
+            if overrideMismatch {
+                Text("The destination differs from the detected title. This changes the transfer location, not the save metadata.").garlicFont(.caption).foregroundStyle(.orange)
+                Toggle("Confirm manual destination",isOn:$confirmedOverride).disabled(model.busy)
+            }
+        }
+    }
+
+    private var transferSection: some View {
+        Section("Transfer to PS5") {
+            LabeledContent("Transfer Oracle",value:model.useLocalTransferOracle ? "Local JB Worker" : "GarlicSaves")
+            transferReadiness
+            transferMetadataButton
+            startTransferButton
+            transferFooter
+        }
+    }
+
+    @ViewBuilder private var transferReadiness: some View {
+        if !model.uploading {
+            if readyDestination {
+                Label("Ready to transfer",systemImage:"checkmark.circle.fill").foregroundStyle(.green)
+            } else {
+                if !selectionInspected && !selected.isEmpty {
+                    ProgressView()
+                }
+                if accountCheckPending {
+                    HStack {ProgressView();Text("Checking destination PS5 account…").garlicFont(.caption)}
+                }
+                if model.transferFreeQueueBlocked {
+                    Label("Free queue is full",systemImage:"exclamationmark.triangle.fill").garlicFont(.caption).foregroundStyle(.orange)
+                }
+                ForEach(readinessReasons,id:\.self){reason in
+                    Label(model.displayStatus(reason,privateMode:privacyMode),systemImage:"exclamationmark.circle").garlicFont(.caption).foregroundStyle(.secondary)
                 }
             }
-            .confirmationDialog("Confirm original PS5 account and console",isPresented:$confirmOriginalRestore,titleVisibility:.visible) {
-                Button("Send anyway"){sendSelected(confirmOriginalAccount:true)}.disabled(model.transferFreeQueueBlocked)
-                Button("Cancel",role:.cancel){}
-            } message:{
-                Text("Original saves are restored unchanged. For a different account or region, resign or convert first.") + Text("\n\n") + Text("PS5 Data Transfer may skip existing saves. Verify the destination and account, and keep original backups.")
-            }
-            .alert("Delete local save?",isPresented:Binding(get:{deleteSaveID != nil},set:{if !$0 {deleteSaveID=nil}}),presenting:deleteSaveID) { id in
-                Button("Delete save and linked results",role:.destructive){
-                    deleteSaveID=nil
-                    Task{await model.deleteLocalSaves([id])}
-                }.disabled(!model.canDeleteSave(id))
-                Button("Cancel",role:.cancel){deleteSaveID=nil}
-            } message:{ id in
-                Text(model.deletionDescription([id]))
-            }
-            .navigationTitle("Upload Saves")
-            .toolbar{ToolbarItem(placement:.cancellationAction){Button("Close"){dismiss()}.disabled(model.uploading)}}
-            .interactiveDismissDisabled(model.uploading)
-            .safeAreaInset(edge:.bottom,spacing:0) {
-                if model.uploading || !model.uploadLogs.isEmpty {
-                    CompactUploadLog(model:model)
-                }
+        }
+    }
+
+    @ViewBuilder private var transferMetadataButton: some View {
+        if !model.uploading && model.uploadConsolePaired {
+            Button {
+                showMetadataBrowse=true
+            } label:{
+                Label("Refresh PS5 accounts and metadata",systemImage:"arrow.clockwise")
+            }.disabled(!model.canDownload || model.transferFreeQueueBlocked)
+            if !model.uploadMetadataAvailable || (!restoringOriginals && !selected.isEmpty && !accountReady && !accountCheckPending) {
+                Text("Connect and browse the save list, then finish the session. No save download is required. Your selected saves are kept.")
+                    .garlicFont(.caption).foregroundStyle(.secondary)
             }
         }
-        // The review session belongs to the entire navigation stack, not
-        // its root list. Pushing the game picker must not reset the draft
-        // or re-enable automatic PS5 discovery.
-        .onAppear {
-            model.setUploadReviewActive(true)
-            if !initializedSelection {
-                selected=model.lastUploadSelection.intersection(candidateIDs)
-                initializedSelection=true
+    }
+
+    private var startTransferButton: some View {
+        Button {
+            if restoringOriginals {confirmOriginalRestore=true}
+            else {confirmProcessedTransfer=true}
+        } label:{
+            Label("Start transfer to PS5",systemImage:"arrow.up.to.line")
+                .frame(maxWidth:.infinity,minHeight:44)
+        }.buttonStyle(.borderedProminent).tint(palette.button ?? Color.accentColor)
+            .disabled(!readyDestination)
+    }
+
+    @ViewBuilder private var transferFooter: some View {
+        if !model.uploading {
+            if readyDestination || model.uploadStatus != "Ready to start a prepared transfer." {
+                Text(model.displayStatus(model.uploadStatus,privateMode:privacyMode)).garlicFont(.caption).textSelection(.enabled)
+            }
+            DisclosureGroup("Report PS5 error") {
+                PrivacyTextField("PS5 error code (optional)",text:$ps5Error).textInputAutocapitalization(.characters).autocorrectionDisabled()
+                Button("Add error to log"){model.noteUploadConsoleError(ps5Error);ps5Error=""}.disabled(ps5Error.trimmingCharacters(in:.whitespacesAndNewlines).isEmpty)
             }
         }
-        .onDisappear {model.setUploadReviewActive(false)}
-        .task {
-            if !model.useLocalTransferOracle,model.officialHostedQueue {await model.refreshFreeQueue()}
-        }
-        .sheet(isPresented:$showEncryptedImport) {
-            EncryptedUploadImportView(model:model)
-        }
-        .sheet(isPresented:$showMetadataBrowse,onDismiss:{
-            accountRevision=UUID()
-            model.didReturnFromMetadataBrowse()
-        }) {
-            DownloadView(model:model,onSaves:{showMetadataBrowse=false})
-        }
-        .onChange(of:candidateIDs) {_,ids in selected.formIntersection(ids)}
-        .onChange(of:selected) {_,_ in
-            manualDestination=false;confirmedOverride=false;destinationTitle=""
-        }
-        .task(id:accountCheckKey) {
-            guard let key=accountCheckKey else{accountCheck=nil;return}
-            accountCheck=nil
-            let error:String?
-            do {
-                try await model.validateUploadAccount(key.account,host:key.host)
-                error=nil
-            } catch WorkerError.invalid(let reason) where [
-                "Target account not found on paired PS5. Refresh metadata or encrypt/resign for the correct PSN account.",
-                "Ambiguous or invalid target PS5 user.",
-                "Invalid target account."
-            ].contains(reason) {
-                error=reason
-            } catch {
-                error="Unable to verify the destination PS5 account. Refresh PS5 accounts and metadata."
+    }
+
+    private var hasNoExistingUploadTitles: Bool {
+        model.existingUploadTitles(selected,destinationTitle:normalizedDestination).isEmpty
+    }
+
+    @ViewBuilder private var transferConfirmationMessage: some View {
+        if importedCandidates.contains(where:{selected.contains($0.id)}) {
+            if hasNoExistingUploadTitles {
+                Text("Imported saves are transferred unchanged. Verify the original account and destination title. Resign or convert first if needed.") + Text("\n\n") + Text("PS5 Data Transfer may skip existing saves. Verify the destination and account, and keep original backups.")
+            } else {
+                Text("Imported saves are transferred unchanged. Verify the original account and destination title. Resign or convert first if needed.") + Text("\n\n") + Text("The last PS5 save list includes this game for the target account. Data Transfer may skip it. Back up the existing save and remove it on the PS5 only if you intend to replace it. The list may be outdated.")
             }
-            guard !Task.isCancelled,accountCheckKey==key else{return}
-            accountCheck=AccountCheck(key:key,error:error)
+        } else if hasNoExistingUploadTitles {
+            Text("PS5 Data Transfer may skip existing saves. Verify the destination and account, and keep original backups.")
+        } else {
+            Text("The last PS5 save list includes this game for the target account. Data Transfer may skip it. Back up the existing save and remove it on the PS5 only if you intend to replace it. The list may be outdated.")
         }
-        .task(id:selected) {
-            let selection=selected
-            detectedTitles=[:];inspectedSelection=[]
-            guard !selection.isEmpty,!restoringOriginals else{return}
-            let titles=await model.detectedUploadTitles(selection)
-            guard !Task.isCancelled,selected==selection else{return}
-            detectedTitles=titles;inspectedSelection=selection
+    }
+
+    private var originalRestoreMessage: some View {
+        Text("Original saves are restored unchanged. For a different account or region, resign or convert first.") + Text("\n\n") + Text("PS5 Data Transfer may skip existing saves. Verify the destination and account, and keep original backups.")
+    }
+
+    private func refreshAccountCheck(_ key:AccountCheckKey?) async {
+        guard let key else{accountCheck=nil;return}
+        accountCheck=nil
+        let error:String?
+        do {
+            try await model.validateUploadAccount(key.account,host:key.host)
+            error=nil
+        } catch WorkerError.invalid(let reason) where [
+            "Target account not found on paired PS5. Refresh metadata or encrypt/resign for the correct PSN account.",
+            "Ambiguous or invalid target PS5 user.",
+            "Invalid target account."
+        ].contains(reason) {
+            error=reason
+        } catch {
+            error="Unable to verify the destination PS5 account. Refresh PS5 accounts and metadata."
         }
+        guard !Task.isCancelled,accountCheckKey==key else{return}
+        accountCheck=AccountCheck(key:key,error:error)
+    }
+
+    private func inspectSelectedTitles(_ selection:Set<UUID>) async {
+        detectedTitles=[:];inspectedSelection=[]
+        guard !selection.isEmpty,!restoringOriginals else{return}
+        let titles=await model.detectedUploadTitles(selection)
+        guard !Task.isCancelled,selected==selection else{return}
+        detectedTitles=titles;inspectedSelection=selection
     }
 }
 
