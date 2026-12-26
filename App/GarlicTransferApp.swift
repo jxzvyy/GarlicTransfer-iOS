@@ -1246,10 +1246,6 @@ struct Item: Codable, QueueSubmissionEntry {
         manualProcessingMode=nil
         UserDefaults.standard.removeObject(forKey:"queueProcessingMode")
     }
-    private var submissionRetryDate:Date {
-        get {Date(timeIntervalSince1970:UserDefaults.standard.double(forKey:"workerSubmissionRetryDate"))}
-        set {UserDefaults.standard.set(newValue.timeIntervalSince1970,forKey:"workerSubmissionRetryDate")}
-    }
     func queueMessage(_ item:Item,privateMode:Bool=false)->String {
         if let message=queueMessages[item.id] {return message.text(privateMode:privateMode)}
         if QueueRecovery.isUnconfirmed(phase:item.phase,hasJob:item.job != nil) {return busy ? "Submitting…" : "Submission unconfirmed"}
@@ -2021,6 +2017,9 @@ struct Item: Codable, QueueSubmissionEntry {
         try? FileManager.default.removeItem(at:saveIOStagingRoot)
         try? FileManager.default.removeItem(at:directory.appendingPathComponent("UploadStaging",isDirectory:true))
         let defaults=UserDefaults.standard
+        // Shared GarlicSaves cooldowns live in WorkerAPILimits now. Drop the
+        // old app-level copy so a stale wait cannot block the queue.
+        defaults.removeObject(forKey:"workerSubmissionRetryDate")
         if let cached=defaults.string(forKey:"lastPS5HostID"),ConsoleInfo.isTransferSource(hostID:cached) {
             // Recover from an earlier build selecting the desktop source.
             // Do not delete any Keychain approvals or downloaded saves.
@@ -2607,10 +2606,10 @@ struct Item: Codable, QueueSubmissionEntry {
         }
     }
     private func waitForSubmissionWindow() async throws {
-        let seconds=submissionRetryDate.timeIntervalSinceNow
+        let seconds=await api.submissionCooldownRemaining()
         guard seconds>0 else{return}
-        // Longer server cooldowns remain recorded; don't keep an app task
-        // alive indefinitely or retry before the server's requested time.
+        // Longer server cooldowns stay on the shared timer; don't keep an app
+        // task alive indefinitely or retry before the server's requested time.
         guard seconds<=RetryPolicy.maxActiveWait else{throw WorkerError.invalid("GarlicSaves rate limit, resume after the server cooldown.")}
         status="GarlicSaves rate limit, waiting \(Int(seconds.rounded(.up))) seconds…"
         try await Task.sleep(nanoseconds:UInt64(max(0, seconds) * 1_000_000_000))
@@ -2743,7 +2742,6 @@ struct Item: Codable, QueueSubmissionEntry {
                 await self?.reportQueueItem(id,message)
             })
         } catch let error as WorkerSubmissionRateLimit {
-            submissionRetryDate=Date().addingTimeInterval(error.retryAfter)
             try resetSubmission()
             reportQueueItem(id,"Waiting for rate limit")
             throw error
