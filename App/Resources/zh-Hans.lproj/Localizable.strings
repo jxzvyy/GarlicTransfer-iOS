@@ -1601,3 +1601,16 @@
 "Target account not found on paired PS5. Refresh metadata or encrypt/resign for the correct PSN account." = "在已配对的 PS5 上未找到目标账户。请刷新元数据，或为正确的 PSN 账户加密或重新签名。";
 "Ambiguous or invalid target PS5 user." = "目标 PS5 用户不明确或无效。";
 "Unable to verify the destination PS5 account. Refresh PS5 accounts and metadata." = "无法验证目标 PS5 账户。请刷新 PS5 账户和元数据。";
+
+"Build number" = "构建号";
+"Firmware 5.50" = "固件 5.50";
+"GPL-3.0 license" = "GPL-3.0 许可证";
+"Open iOS app settings" = "打开 iOS 中的 App 设置";
+"Power confirmation completed" = "已确认开机";
+"Release preflight verified" = "发布前检查已通过";
+"Unknown date" = "日期未知";
+"Verify release preflight" = "执行发布前检查";
+"Verify the prepared run and test the exact downloaded IPA before approval. No private release signing key is required." = "批准前，请核实准备工作流的运行记录，并测试本次下载的 IPA 文件。无需发布签名私钥。";
+"The public download has changed. Move its copy in Files first." = "下载文件已更改。请先在“文件”中移走副本。";
+"Duplicate queue entry identifiers." = "队列中存在重复的条目标识符。";
+"Accepted job receipt found without its queue." = "找到了已接受任务的回执，但缺少对应队列。";

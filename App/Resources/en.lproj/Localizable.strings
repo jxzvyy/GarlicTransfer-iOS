@@ -1601,3 +1601,16 @@
 "Target account not found on paired PS5. Refresh metadata or encrypt/resign for the correct PSN account." = "Target account not found on paired PS5. Refresh metadata or encrypt/resign for the correct PSN account.";
 "Ambiguous or invalid target PS5 user." = "Ambiguous or invalid target PS5 user.";
 "Unable to verify the destination PS5 account. Refresh PS5 accounts and metadata." = "Unable to verify the destination PS5 account. Refresh PS5 accounts and metadata.";
+
+"Build number" = "Build number";
+"Firmware 5.50" = "Firmware 5.50";
+"GPL-3.0 license" = "GPL-3.0 license";
+"Open iOS app settings" = "Open iOS app settings";
+"Power confirmation completed" = "Power confirmation completed";
+"Release preflight verified" = "Release preflight verified";
+"Unknown date" = "Unknown date";
+"Verify release preflight" = "Verify release preflight";
+"Verify the prepared run and test the exact downloaded IPA before approval. No private release signing key is required." = "Verify the prepared run and test the exact downloaded IPA before approval. No private release signing key is required.";
+"The public download has changed. Move its copy in Files first." = "The public download has changed. Move its copy in Files first.";
+"Duplicate queue entry identifiers." = "Duplicate queue entry identifiers.";
+"Accepted job receipt found without its queue." = "Accepted job receipt found without its queue.";

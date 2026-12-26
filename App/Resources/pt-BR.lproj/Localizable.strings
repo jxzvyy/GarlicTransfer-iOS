@@ -1601,3 +1601,16 @@
 "Target account not found on paired PS5. Refresh metadata or encrypt/resign for the correct PSN account." = "Conta de destino não encontrada no PS5 pareado. Atualize os metadados ou criptografe ou reassine para a conta PSN correta.";
 "Ambiguous or invalid target PS5 user." = "Usuário de destino do PS5 ambíguo ou inválido.";
 "Unable to verify the destination PS5 account. Refresh PS5 accounts and metadata." = "Não foi possível verificar a conta de destino do PS5. Atualize as contas e os metadados do PS5.";
+
+"Build number" = "Número da compilação";
+"Firmware 5.50" = "Firmware 5.50";
+"GPL-3.0 license" = "Licença GPL-3.0";
+"Open iOS app settings" = "Abrir ajustes do app no iOS";
+"Power confirmation completed" = "Inicialização confirmada";
+"Release preflight verified" = "Verificação prévia à publicação concluída";
+"Unknown date" = "Data desconhecida";
+"Verify release preflight" = "Executar verificações antes da publicação";
+"Verify the prepared run and test the exact downloaded IPA before approval. No private release signing key is required." = "Verifique a execução de preparação e teste o IPA exato que você baixou antes de aprová-lo. Nenhuma chave privada de assinatura de versão é necessária.";
+"The public download has changed. Move its copy in Files first." = "O download mudou. Mova a cópia no app Arquivos primeiro.";
+"Duplicate queue entry identifiers." = "Há identificadores duplicados na fila.";
+"Accepted job receipt found without its queue." = "Um comprovante de tarefa aceita foi encontrado sem a fila correspondente.";

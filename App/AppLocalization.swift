@@ -98,6 +98,13 @@ enum AppLocalization {
     static func message(_ original: String, language: String) -> String {
         displayCopy(translatedMessage(original, language: language))
     }
+    // Only these fixed failure reasons are translated inside a status.
+    // Filenames, user input and arbitrary service responses remain literal.
+    private static let localFailures: Set<String> = [
+        "The public download has changed. Move its copy in Files first.",
+        "Duplicate queue entry identifiers.",
+        "Accepted job receipt found without its queue."
+    ]
     static func translatedMessage(_ original: String, language: String) -> String {
         guard let bundle = bundle(language) else { return original }
         let exact = bundle.localizedString(forKey: original, value: original, table: nil)
@@ -117,7 +124,13 @@ enum AppLocalization {
                    let capture = Range(match.range(at: index + 1), in: original) {
                     let value = String(original[capture])
                     let operation = !key.hasPrefix("{0} · ") && ["decrypt", "encrypt", "resign"].contains(value.lowercased())
-                    result += operation ? bundle.localizedString(forKey: value.capitalized, value: value, table: nil) : value
+                    if operation {
+                        result += bundle.localizedString(forKey: value.capitalized, value: value, table: nil)
+                    } else if (key == "Delete failed: {0}" || key == "Cannot read queue: {0}"), localFailures.contains(value) {
+                        result += bundle.localizedString(forKey: value, value: value, table: nil)
+                    } else {
+                        result += value
+                    }
                 } else { result += String(rest[open...close]) }
                 rest = rest[rest.index(after: close)...]
             }

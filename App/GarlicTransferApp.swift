@@ -3202,13 +3202,17 @@ struct Item: Codable, QueueSubmissionEntry {
             // Remove tracked public copies before dropping their private
             // references. If a copy cannot be safely identified or removed,
             // retain the app entries so the user can resolve it and retry.
-            for item in removed where item.phase=="done" {
-                try await publicLibrary.deleteResult(id:item.id,operation:item.operation.rawValue,label:item.filename,gameGroup:decryptedGroup(item))
-            }
-            for file in originals {
-                let source=downloadedURL(file)
-                let batch=source.deletingLastPathComponent().lastPathComponent
-                try await publicLibrary.deleteDownload(id:file.id,source:source,filename:file.name,game:file.gameName,titleID:file.title,owner:file.displayOwner,batch:batch)
+            // Check every linked copy first. Repeat checks at deletion because
+            // Files may have changed while the actor was suspended.
+            for validateOnly in [true,false] {
+                for item in removed where item.phase=="done" {
+                    try await publicLibrary.deleteResult(id:item.id,operation:item.operation.rawValue,label:item.filename,gameGroup:decryptedGroup(item),validateOnly:validateOnly)
+                }
+                for file in originals {
+                    let source=downloadedURL(file)
+                    let batch=source.deletingLastPathComponent().lastPathComponent
+                    try await publicLibrary.deleteDownload(id:file.id,source:source,filename:file.name,game:file.gameName,titleID:file.title,owner:file.displayOwner,batch:batch,validateOnly:validateOnly)
+                }
             }
             let previous=items
             items.removeAll{removeIDs.contains($0.id)}

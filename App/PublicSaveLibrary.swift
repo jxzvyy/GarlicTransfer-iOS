@@ -65,13 +65,13 @@ actor PublicSaveLibrary {
             parent=parent.deletingLastPathComponent()
         }
     }
-    private func deleteRecorded(_ id:UUID,kind:String,category:String,directory:Bool,original:URL?=nil)throws->Bool {
+    private func deleteRecorded(_ id:UUID,kind:String,category:String,directory:Bool,validateOnly:Bool,original:URL?=nil)throws->Bool {
         let record=locationReceipt(id,kind)
         guard fm.fileExists(atPath:record.path) else{return false}
         let parts=try JSONDecoder().decode([String].self,from:Data(contentsOf:record))
         if let url=try existingPath(parts,category:category,directory:directory) {
             if let original {try PublishedSave.verifyDownload(url,original:original)}
-            try removePublished(url,category:category)
+            if !validateOnly {try removePublished(url,category:category)}
         }
         // Keep the receipt as a tombstone so a failed checkpoint write cannot
         // cause the deleted public copy to be republished.
@@ -83,8 +83,8 @@ actor PublicSaveLibrary {
             value==name || (value.hasSuffix("-"+name) && value.count==37+name.count && UUID(uuidString:String(value.prefix(36))) != nil)
         }
     }
-    func deleteDownload(id:UUID,source:URL,filename:String,game:String,titleID:String,owner:String,batch:String)throws {
-        if try deleteRecorded(id,kind:"download",category:"Downloads",directory:false,original:source) {return}
+    func deleteDownload(id:UUID,source:URL,filename:String,game:String,titleID:String,owner:String,batch:String,validateOnly:Bool)throws {
+        if try deleteRecorded(id,kind:"download",category:"Downloads",directory:false,validateOnly:validateOnly,original:source) {return}
         guard alreadyPublished(id,"download") else{return}
         // Legacy receipts only said "published". Resolve the exact batch and
         // compare the bytes before deleting an old collision-prone filename.
@@ -107,10 +107,15 @@ actor PublicSaveLibrary {
         }
         let matches=candidates.filter{fm.contentsEqual(atPath:$0.path,andPath:source.path)}
         guard matches.count<=1 else{throw WorkerError.invalid("Multiple matching public downloads. Remove the ambiguous copies in Files first.")}
-        if let match=matches.first {try rememberLocation(id,"download",match);try removePublished(match,category:"Downloads")}
+        if let match=matches.first {
+            if !validateOnly {
+                try rememberLocation(id,"download",match)
+                try removePublished(match,category:"Downloads")
+            }
+        }
         else if !candidates.isEmpty {throw WorkerError.invalid("The older public download has changed. Remove its copy in Files first.")}
     }
-    func deleteResult(id:UUID,operation:String,label:String,gameGroup:String?)throws {
+    func deleteResult(id:UUID,operation:String,label:String,gameGroup:String?,validateOnly:Bool)throws {
         let category:String
         switch operation {
         case "decrypt":category="Decrypted"
@@ -121,12 +126,12 @@ actor PublicSaveLibrary {
         if operation=="decrypt",alreadyPublished(id,"workspace") {
             let parts=try JSONDecoder().decode([String].self,from:Data(contentsOf:workspaceReceipt(id)))
             guard parts.count==2 else{throw WorkerError.invalid("Invalid workspace location")}
-            if let url=try existingPath(["Decrypted"]+parts,category:"Decrypted",directory:true) {try removePublished(url,category:"Decrypted")}
+            if let url=try existingPath(["Decrypted"]+parts,category:"Decrypted",directory:true),!validateOnly {try removePublished(url,category:"Decrypted")}
             // A migrated legacy wrapper can contain independent user edits.
             // Do not delete it after the tracked workspace has been removed.
             return
         }
-        if try deleteRecorded(id,kind:"result",category:category,directory:true) {return}
+        if try deleteRecorded(id,kind:"result",category:category,directory:true,validateOnly:validateOnly) {return}
         guard alreadyPublished(id,"result") else{return}
         let name=clean(label)+" - "+String(id.uuidString.prefix(8))
         var parents=[[category]]
@@ -148,7 +153,10 @@ actor PublicSaveLibrary {
             }
         }
         guard matches.count<=1 else{throw WorkerError.invalid("Multiple matching public results. Remove the ambiguous copies in Files first.")}
-        if let match=matches.first {try rememberLocation(id,"result",match);try removePublished(match,category:category)}
+        if let match=matches.first,!validateOnly {
+            try rememberLocation(id,"result",match)
+            try removePublished(match,category:category)
+        }
     }
     private func unique(_ directory:URL,_ name:String)->URL {
         let candidate=directory.appendingPathComponent(name)
