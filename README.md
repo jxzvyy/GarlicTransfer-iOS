@@ -15,7 +15,7 @@
 > I left [.github/MAINTAINER_GUIDE.md](https://github.com/jxzvyy/GarlicTransfer-iOS/blob/developer/.github/MAINTAINER_GUIDE.md) on the `developer` branch so anyone can pick it up. Thank you for all the help and patience. I'm happy to answer questions when I'm around, but I won't be maintaining the port.
 
 <p align="center">
-  <a href="https://github.com/jxzvyy/GarlicTransfer-ios/releases"><img src="https://img.shields.io/github/v/release/jxzvyy/GarlicTransfer-ios?style=flat" alt="Release"></a>
+  <a href="https://github.com/jxzvyy/GarlicTransfer-ios/releases"><img src="https://img.shields.io/github/v/release/jxzvyy/GarlicTransfer-ios?style=flat&amp;include_prereleases" alt="Release"></a>
   <a href="https://github.com/jxzvyy/GarlicTransfer-ios/releases"><img src="https://img.shields.io/github/downloads/jxzvyy/GarlicTransfer-ios/total?style=flat&amp;color=brightgreen" alt="Downloads"></a>
   <img src="https://img.shields.io/badge/iOS%20%2F%20iPadOS-17%2B-3478F6?style=flat" alt="iOS and iPadOS 17+">
   <a href="LICENSE"><img src="https://img.shields.io/github/license/jxzvyy/GarlicTransfer-ios?style=flat&amp;color=blueviolet" alt="License"></a>
@@ -24,13 +24,6 @@
 <p align="center">
   <a href="https://github.com/jxzvyy/GarlicTransfer-ios/releases"><img src="https://img.shields.io/badge/Download-IPA-24292f?style=for-the-badge" alt="Download IPA from Releases"></a>
   <a href="https://garlicsaves.com"><img src="https://img.shields.io/badge/GarlicSaves-Website-475569?style=for-the-badge" alt="GarlicSaves"></a>
-</p>
-
-<p align="center">
-  <a href="https://altdirect.app/?url=https%3A%2F%2Fgithub.com%2Fjxzvyy%2FGarlicTransfer-ios%2Freleases%2Flatest%2Fdownload%2Fsideload-source.json&amp;r=feather"><img src="https://img.shields.io/badge/Feather-Add%20Source-3478F6?style=flat-square" alt="Add source to Feather"></a>
-  <a href="https://altdirect.app/?url=https%3A%2F%2Fgithub.com%2Fjxzvyy%2FGarlicTransfer-ios%2Freleases%2Flatest%2Fdownload%2Fsideload-source.json&amp;r=sidestore"><img src="https://img.shields.io/badge/SideStore-Add%20Source-6854D9?style=flat-square" alt="Add source to SideStore"></a>
-  <a href="https://altdirect.app/?url=https%3A%2F%2Fgithub.com%2Fjxzvyy%2FGarlicTransfer-ios%2Freleases%2Flatest%2Fdownload%2Fsideload-source.json&amp;r=altstore"><img src="https://img.shields.io/badge/AltStore%20Classic-Add%20Source-198754?style=flat-square" alt="Add source to AltStore Classic"></a>
-  <a href="https://altdirect.app/?url=https%3A%2F%2Fgithub.com%2Fjxzvyy%2FGarlicTransfer-ios%2Freleases%2Flatest%2Fdownload%2Fsideload-source.json&amp;r=livecontainer"><img src="https://img.shields.io/badge/LiveContainer-Add%20Source-475569?style=flat-square" alt="Add source to LiveContainer"></a>
 </p>
 
 <p align="center">
@@ -81,23 +74,11 @@ Your transfer console does not need to be jailbroken. The experimental local wor
 
 ### Manual installation
 
-1. Download the IPA from [Releases](https://github.com/jxzvyy/GarlicTransfer-ios/releases).
+1. Download the IPA from [Releases](https://github.com/jxzvyy/GarlicTransfer-iOS/releases/tag/v0.4.30-beta.1).
 2. Sign and install it using your preferred signing method.
 3. Open GarlicTransfer and allow Local Network access.
 
 The IPA requires signing for your device. When updating, preserve existing app data to keep your saves and settings.
-
-### Sideload sources
-
-Use the buttons at the top of this page to add the source through [AltDirect](https://github.com/StikDebug/altdirect), or copy this URL into a compatible signing app:
-
-```text
-https://github.com/jxzvyy/GarlicTransfer-ios/releases/latest/download/sideload-source.json
-```
-
-The source lists published stable releases. Compatibility with ESign, KSign, Scarlet, LiveContainer and other signing apps may vary.
-
-**AltStore PAL:** Not supported. The source is intended for AltStore Classic and compatible signing apps.
 
 ## Getting started
 
@@ -185,7 +166,7 @@ The **Local save processing** switch controls decrypt, encrypt and resign. **Loc
 
 ## Support
 
-Report bugs through [GitHub Issues](https://github.com/jxzvyy/GarlicTransfer-ios/issues). Include the app version, device OS, console firmware, operation and relevant redacted logs. Do not share credentials, account IDs, console identifiers or IP addresses. Report security vulnerabilities privately using [SECURITY.md](SECURITY.md).
+The repository is archived, so [GitHub Issues](https://github.com/jxzvyy/GarlicTransfer-ios/issues) is read-only. Do not share credentials, account IDs, console identifiers or IP addresses. Report security vulnerabilities privately using [SECURITY.md](SECURITY.md).
 
 ## Credits
 

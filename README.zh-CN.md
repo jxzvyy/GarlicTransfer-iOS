@@ -8,14 +8,14 @@
 > [!IMPORTANT]
 > **此仓库已归档。**
 >
-> 大家好，我不再维护 GarlicTransfer iOS 移植版，并将仓库归档。我已经给自己的 PS5 越狱了，所以这个项目对我已经没有吸引力了。我还会在这里，但我不会再构建或发布 iOS 应用了。
+> 大家好，我不再维护 GarlicTransfer iOS 移植版，并将仓库归档。这个项目对我已经没有吸引力了。我还会在这里，但我不会再构建或发布 iOS 应用了。
 >
-> 最终验证的 IPA 是 **0.4.30，build 587**，来自 [Actions 运行 #64](https://github.com/jxzvyy/GarlicTransfer-iOS/actions/runs/51930207036)。你可以从[最终预发布版](https://github.com/jxzvyy/GarlicTransfer-iOS/releases/tag/v0.4.30-beta.1)下载。该 IPA 使用临时签名（ad-hoc），安装前请重新签名。
+> 最终验证的 IPA 是 **0.4.30，build 587**，来自 [Actions 运行 #64](https://github.com/jxzvyy/GarlicTransfer-iOS/actions/runs/51930207036)。你可以从[最终预发布版](https://github.com/jxzvyy/GarlicTransfer-iOS/releases/tag/v0.4.30-beta.1)下载。
 >
 > 我把 [.github/MAINTAINER_GUIDE.md](https://github.com/jxzvyy/GarlicTransfer-iOS/blob/developer/.github/MAINTAINER_GUIDE.md) 留在了 `developer` 分支，方便任何人接手这个项目。感谢大家的帮助和耐心。我偶尔在线时愿意回答问题，但不会再维护这个移植版。
 
 <p align="center">
-  <a href="https://github.com/jxzvyy/GarlicTransfer-ios/releases"><img src="https://img.shields.io/github/v/release/jxzvyy/GarlicTransfer-ios?style=flat" alt="Release"></a>
+  <a href="https://github.com/jxzvyy/GarlicTransfer-ios/releases"><img src="https://img.shields.io/github/v/release/jxzvyy/GarlicTransfer-ios?style=flat&amp;include_prereleases" alt="Release"></a>
   <a href="https://github.com/jxzvyy/GarlicTransfer-ios/releases"><img src="https://img.shields.io/github/downloads/jxzvyy/GarlicTransfer-ios/total?style=flat&amp;color=brightgreen" alt="Downloads"></a>
   <img src="https://img.shields.io/badge/iOS%20%2F%20iPadOS-17%2B-3478F6?style=flat" alt="iOS and iPadOS 17+">
   <a href="LICENSE"><img src="https://img.shields.io/github/license/jxzvyy/GarlicTransfer-ios?style=flat&amp;color=blueviolet" alt="License"></a>
@@ -24,13 +24,6 @@
 <p align="center">
   <a href="https://github.com/jxzvyy/GarlicTransfer-ios/releases"><img src="https://img.shields.io/badge/Download-IPA-24292f?style=for-the-badge" alt="Download IPA from Releases"></a>
   <a href="https://garlicsaves.com"><img src="https://img.shields.io/badge/GarlicSaves-Website-475569?style=for-the-badge" alt="GarlicSaves"></a>
-</p>
-
-<p align="center">
-  <a href="https://altdirect.app/?url=https%3A%2F%2Fgithub.com%2Fjxzvyy%2FGarlicTransfer-ios%2Freleases%2Flatest%2Fdownload%2Fsideload-source.json&amp;r=feather"><img src="https://img.shields.io/badge/Feather-Add%20Source-3478F6?style=flat-square" alt="Add source to Feather"></a>
-  <a href="https://altdirect.app/?url=https%3A%2F%2Fgithub.com%2Fjxzvyy%2FGarlicTransfer-ios%2Freleases%2Flatest%2Fdownload%2Fsideload-source.json&amp;r=sidestore"><img src="https://img.shields.io/badge/SideStore-Add%20Source-6854D9?style=flat-square" alt="Add source to SideStore"></a>
-  <a href="https://altdirect.app/?url=https%3A%2F%2Fgithub.com%2Fjxzvyy%2FGarlicTransfer-ios%2Freleases%2Flatest%2Fdownload%2Fsideload-source.json&amp;r=altstore"><img src="https://img.shields.io/badge/AltStore%20Classic-Add%20Source-198754?style=flat-square" alt="Add source to AltStore Classic"></a>
-  <a href="https://altdirect.app/?url=https%3A%2F%2Fgithub.com%2Fjxzvyy%2FGarlicTransfer-ios%2Freleases%2Flatest%2Fdownload%2Fsideload-source.json&amp;r=livecontainer"><img src="https://img.shields.io/badge/LiveContainer-Add%20Source-475569?style=flat-square" alt="Add source to LiveContainer"></a>
 </p>
 
 <p align="center">
@@ -83,23 +76,11 @@
 
 ### 手动安装
 
-1. 从 [Releases](https://github.com/jxzvyy/GarlicTransfer-ios/releases) 下载 IPA。
+1. 从 [Releases](https://github.com/jxzvyy/GarlicTransfer-iOS/releases/tag/v0.4.30-beta.1) 下载 IPA。
 2. 使用你选择的签名方式签名并安装 IPA。
 3. 打开 GarlicTransfer 并允许访问本地网络。
 
 IPA 必须针对你的设备进行签名。更新时请保留现有应用数据，以免丢失存档和设置。
-
-### 侧载软件源
-
-使用页面顶部按钮通过 [AltDirect](https://github.com/StikDebug/altdirect) 添加软件源，或将以下地址复制到兼容的安装应用中：
-
-```text
-https://github.com/jxzvyy/GarlicTransfer-ios/releases/latest/download/sideload-source.json
-```
-
-此软件源列出已发布的稳定版本。ESign、KSign、Scarlet、LiveContainer 等应用的兼容性可能有所不同。
-
-**AltStore PAL：** 不受支持。此软件源适用于 AltStore Classic 及其他兼容的签名工具。
 
 <a id="getting-started"></a>
 ## 快速入门
@@ -198,7 +179,7 @@ ReRegion 的兼容性因游戏而异，无法保证转换所有游戏标题。
 
 ## 支持
 
-请通过 [GitHub Issues](https://github.com/jxzvyy/GarlicTransfer-ios/issues) 报告问题。请提供应用版本、设备系统、PS5 固件、相关操作及已去除敏感信息的日志。
+此仓库已归档，[GitHub Issues](https://github.com/jxzvyy/GarlicTransfer-ios/issues) 现在为只读。
 
 请勿分享凭据、账户 ID、主机标识符或 IP 地址。请按照 [SECURITY.md](SECURITY.md) 私密报告安全漏洞。
 

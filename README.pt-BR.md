@@ -8,14 +8,14 @@
 > [!IMPORTANT]
 > **Este repositório está arquivado.**
 >
-> Olá a todos, estou me afastando da manutenção da versão de GarlicTransfer para iOS e arquivando o repositório. Coloquei jailbreak na minha própria PS5, então este projeto não me interessa mais. Continuarei por aqui, mas não vou mais compilar nem lançar o app para iOS.
+> Olá a todos, estou me afastando da manutenção da versão de GarlicTransfer para iOS e arquivando o repositório. Este projeto não me interessa mais. Continuarei por aqui, mas não vou mais compilar nem lançar o app para iOS.
 >
-> O IPA final verificado é a versão **0.4.30, build 587**, da [execução #64 do Actions](https://github.com/jxzvyy/GarlicTransfer-iOS/actions/runs/51930207036). Você pode baixá-lo no [pré-lançamento final](https://github.com/jxzvyy/GarlicTransfer-iOS/releases/tag/v0.4.30-beta.1). O arquivo tem assinatura ad hoc, então assine novamente antes de instalar.
+> O IPA final verificado é a versão **0.4.30, build 587**, da [execução #64 do Actions](https://github.com/jxzvyy/GarlicTransfer-iOS/actions/runs/51930207036). Você pode baixá-lo no [pré-lançamento final](https://github.com/jxzvyy/GarlicTransfer-iOS/releases/tag/v0.4.30-beta.1).
 >
 > Deixei o [.github/MAINTAINER_GUIDE.md](https://github.com/jxzvyy/GarlicTransfer-iOS/blob/developer/.github/MAINTAINER_GUIDE.md) no branch `developer` para que qualquer pessoa possa continuar o projeto. Obrigado por toda a ajuda e paciência. Fico à disposição para responder perguntas quando estiver por aqui, mas não vou mais manter essa versão.
 
 <p align="center">
-  <a href="https://github.com/jxzvyy/GarlicTransfer-ios/releases"><img src="https://img.shields.io/github/v/release/jxzvyy/GarlicTransfer-ios?style=flat" alt="Release"></a>
+  <a href="https://github.com/jxzvyy/GarlicTransfer-ios/releases"><img src="https://img.shields.io/github/v/release/jxzvyy/GarlicTransfer-ios?style=flat&amp;include_prereleases" alt="Release"></a>
   <a href="https://github.com/jxzvyy/GarlicTransfer-ios/releases"><img src="https://img.shields.io/github/downloads/jxzvyy/GarlicTransfer-ios/total?style=flat&amp;color=brightgreen" alt="Downloads"></a>
   <img src="https://img.shields.io/badge/iOS%20%2F%20iPadOS-17%2B-3478F6?style=flat" alt="iOS and iPadOS 17+">
   <a href="LICENSE"><img src="https://img.shields.io/github/license/jxzvyy/GarlicTransfer-ios?style=flat&amp;color=blueviolet" alt="License"></a>
@@ -24,13 +24,6 @@
 <p align="center">
   <a href="https://github.com/jxzvyy/GarlicTransfer-ios/releases"><img src="https://img.shields.io/badge/Download-IPA-24292f?style=for-the-badge" alt="Download IPA from Releases"></a>
   <a href="https://garlicsaves.com"><img src="https://img.shields.io/badge/GarlicSaves-Website-475569?style=for-the-badge" alt="GarlicSaves"></a>
-</p>
-
-<p align="center">
-  <a href="https://altdirect.app/?url=https%3A%2F%2Fgithub.com%2Fjxzvyy%2FGarlicTransfer-ios%2Freleases%2Flatest%2Fdownload%2Fsideload-source.json&amp;r=feather"><img src="https://img.shields.io/badge/Feather-Add%20Source-3478F6?style=flat-square" alt="Add source to Feather"></a>
-  <a href="https://altdirect.app/?url=https%3A%2F%2Fgithub.com%2Fjxzvyy%2FGarlicTransfer-ios%2Freleases%2Flatest%2Fdownload%2Fsideload-source.json&amp;r=sidestore"><img src="https://img.shields.io/badge/SideStore-Add%20Source-6854D9?style=flat-square" alt="Add source to SideStore"></a>
-  <a href="https://altdirect.app/?url=https%3A%2F%2Fgithub.com%2Fjxzvyy%2FGarlicTransfer-ios%2Freleases%2Flatest%2Fdownload%2Fsideload-source.json&amp;r=altstore"><img src="https://img.shields.io/badge/AltStore%20Classic-Add%20Source-198754?style=flat-square" alt="Add source to AltStore Classic"></a>
-  <a href="https://altdirect.app/?url=https%3A%2F%2Fgithub.com%2Fjxzvyy%2FGarlicTransfer-ios%2Freleases%2Flatest%2Fdownload%2Fsideload-source.json&amp;r=livecontainer"><img src="https://img.shields.io/badge/LiveContainer-Add%20Source-475569?style=flat-square" alt="Add source to LiveContainer"></a>
 </p>
 
 <p align="center">
@@ -83,23 +76,11 @@ O console de transferência não precisa ser desbloqueado. O worker local experi
 
 ### Instalação manual
 
-1. Baixe o IPA em [Releases](https://github.com/jxzvyy/GarlicTransfer-ios/releases).
+1. Baixe o IPA em [Releases](https://github.com/jxzvyy/GarlicTransfer-iOS/releases/tag/v0.4.30-beta.1).
 2. Assine e instale usando o método de assinatura de sua preferência.
 3. Abra GarlicTransfer e permita o acesso à rede local.
 
 O IPA precisa de uma assinatura válida para o dispositivo. Ao atualizar, preserve os dados do aplicativo para manter seus saves e configurações.
-
-### Fontes para instalação alternativa
-
-Use os botões no início da página para adicionar a fonte pelo [AltDirect](https://github.com/StikDebug/altdirect) ou copie a URL abaixo para um aplicativo compatível:
-
-```text
-https://github.com/jxzvyy/GarlicTransfer-ios/releases/latest/download/sideload-source.json
-```
-
-A fonte lista lançamentos estáveis publicados. A compatibilidade com ESign, KSign, Scarlet, LiveContainer e outros aplicativos pode variar.
-
-**AltStore PAL:** não é compatível. Esta fonte é destinada ao AltStore Classic e a aplicativos de assinatura compatíveis.
 
 <a id="getting-started"></a>
 ## Primeiros passos
@@ -198,7 +179,7 @@ No firmware 5.50, estão verificados a descriptografia e a reassinatura locais, 
 
 ## Suporte
 
-Relate erros em [GitHub Issues](https://github.com/jxzvyy/GarlicTransfer-ios/issues). Informe a versão do app, o sistema do dispositivo, o firmware do PS5, a operação e os logs relevantes com dados privados removidos.
+O repositório está arquivado, então o [GitHub Issues](https://github.com/jxzvyy/GarlicTransfer-ios/issues) é somente leitura.
 
 Não compartilhe credenciais, IDs de conta ou console nem endereços IP. Relate vulnerabilidades em particular por meio de [SECURITY.md](SECURITY.md).
 
