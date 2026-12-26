@@ -598,6 +598,45 @@ final class WorkerAPIContractTests:XCTestCase {
         XCTAssertEqual(posts.value,1)
     }
 
+    func testSuccessfulSubmitClearsSharedCooldown()async throws {
+        let posts=RequestCounter()
+        let (worker,host)=client {request in
+            posts.add()
+            XCTAssertEqual(request.httpMethod,"POST")
+            XCTAssertEqual(request.url?.path,"/api/v1/jobs")
+            if posts.value==1 {return (429,["Retry-After":"1"],Data(#"{"error":"Daily limit of 50 jobs reached"}"#.utf8))}
+            return (201,[:],Data(#"{"job_id":"after-limit","job_token":"job-token"}"#.utf8))
+        }
+        defer{ContractURLProtocol.set(host,nil)}
+        let stored="GarlicSaves.cooldown.jobs.https://"+host
+        defer{UserDefaults.standard.removeObject(forKey:stored)}
+        let directory=FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString,isDirectory:true)
+        try FileManager.default.createDirectory(at:directory,withIntermediateDirectories:true)
+        defer{try? FileManager.default.removeItem(at:directory)}
+        let source=directory.appendingPathComponent("save.zip")
+        try Data("PK".utf8).write(to:source)
+        do {
+            _=try await worker.submit(operation:.decrypt,account:"",file:source,key:"dummy")
+            XCTFail("Expected rate limit")
+        } catch {XCTAssertTrue(error is WorkerSubmissionRateLimit)}
+        let limited=await worker.submissionCooldownRemaining()
+        XCTAssertGreaterThan(limited,0)
+        // Let the short cooldown run out, as the queue's wait would.
+        var waited=0
+        while waited<40 {
+            let left=await worker.submissionCooldownRemaining()
+            if left<=0 {break}
+            try await Task.sleep(nanoseconds:100_000_000)
+            waited+=1
+        }
+        let job=try await worker.submit(operation:.decrypt,account:"",file:source,key:"dummy")
+        XCTAssertEqual(job,Job(job_id:"after-limit",job_token:"job-token"))
+        let remaining=await worker.submissionCooldownRemaining()
+        XCTAssertEqual(remaining,0)
+        XCTAssertEqual(posts.value,2)
+        XCTAssertNil(UserDefaults.standard.object(forKey:stored))
+    }
+
     func testHostedLogKeepsFilenameButNeverCredentials()async {
         let history=HostedJobLogHistory()
         let logs=try! JSONDecoder().decode([HostedJobLog].self,from:Data(#"[{"msg":"Decrypting sdimg_slot01 (1/8)"},{"msg":"worker_key=worker-secret job_token=job-secret installation_id=installation-secret"},{"msg":"Bearer abc.def"}]"#.utf8))

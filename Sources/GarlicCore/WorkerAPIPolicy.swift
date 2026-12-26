@@ -88,17 +88,21 @@ actor WorkerAPILimits {
         codeCooldowns[origin]=next;persist(next,"device",origin,now:now)
     }
 
-    func checkSubmission(origin:URL,now:Date=Date())throws {
+    private func submissionRemaining(origin:URL,now:Date)->TimeInterval {
         let left=max(submissionCooldowns[origin] ?? .distantPast,savedCooldown("jobs",origin,now:now)).timeIntervalSince(now)
-        guard left>0 else {submissionCooldowns[origin]=nil;return}
+        if left<=0 {submissionCooldowns[origin]=nil;return 0}
+        return left
+    }
+
+    func checkSubmission(origin:URL,now:Date=Date())throws {
+        let left=submissionRemaining(origin:origin,now:now)
+        guard left>0 else{return}
         throw WorkerSubmissionRateLimit(retryAfter:left)
     }
 
     /// Seconds left on the submission cooldown shared by saves and PPR.
     func submissionCooldownRemaining(origin:URL,now:Date=Date())->TimeInterval {
-        let left=max(submissionCooldowns[origin] ?? .distantPast,savedCooldown("jobs",origin,now:now)).timeIntervalSince(now)
-        if left<=0 {submissionCooldowns[origin]=nil;return 0}
-        return left
+        submissionRemaining(origin:origin,now:now)
     }
 
     /// A confirmed job creation proves the service accepts submissions again.
