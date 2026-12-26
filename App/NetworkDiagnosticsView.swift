@@ -115,7 +115,7 @@ struct DiagnosticCheckRow:View {
         List {
             Group {
             Section("Tester tools") {
-                NavigationLink(value:SettingsPage.testerDiagnostics) label:{Label("App tests & bug report",systemImage:"stethoscope")}
+                NavigationLink(value:SettingsPage.testerDiagnostics) {Label("App tests & bug report",systemImage:"stethoscope")}
             }
             Section("Overview") {
                 LabeledContent("App build",value:AppBuild.display)
@@ -164,7 +164,7 @@ struct DiagnosticCheckRow:View {
                 if extra.isEmpty {Text("Run all diagnostics to check private Wi-Fi, PS5 discovery, storage and app configuration.").garlicFont(.caption).foregroundStyle(.secondary)}
             }
             Section("Local JB Worker") {
-                NavigationLink(value:SettingsPage.localWorker) label:{Label("Configure JB worker",systemImage:"gamecontroller")}
+                NavigationLink(value:SettingsPage.localWorker) {Label("Configure JB worker",systemImage:"gamecontroller")}
                     .disabled(model.busy || running)
                 Text("The JB-specific listener, Oracle, worker and helper diagnostics are in Configure JB worker.").garlicFont(.caption).foregroundStyle(.secondary)
             }

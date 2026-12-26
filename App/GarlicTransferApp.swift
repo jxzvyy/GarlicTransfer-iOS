@@ -4927,10 +4927,10 @@ private enum ActivityPage: Hashable { case log }
                     .listRowInsets(EdgeInsets(top:12,leading:20,bottom:12,trailing:20)).listRowBackground(usesCustomSurfaces ? surface : nil)
             }
             Section {
-                NavigationLink(value:SettingsPage.support) label: {
+                NavigationLink(value:SettingsPage.support) {
                     settingsRow("Support the project",symbol:"heart")
                 }.listRowBackground(usesCustomSurfaces ? surface : nil)
-                NavigationLink(value:SettingsPage.updates) label: {
+                NavigationLink(value:SettingsPage.updates) {
                     settingsRow("Check for Updates",symbol:"arrow.triangle.2.circlepath",detail:AppBuild.installed?.version ?? model.localized("Unknown version"),detailColor:settingsVersionColor,detailFont:.subheadline.weight(.medium))
                 }.listRowBackground(usesCustomSurfaces ? surface : nil)
                 Button {showFeedbackOptions=true} label: {
@@ -4943,40 +4943,40 @@ private enum ActivityPage: Hashable { case log }
                 Toggle(isOn:$privacyMode) {
                     settingsRow("Privacy Mode",symbol:"eye.slash")
                 }.listRowBackground(usesCustomSurfaces ? surface : nil)
-                NavigationLink(value:SettingsPage.legal) label: {
+                NavigationLink(value:SettingsPage.legal) {
                     settingsRow("Legal & Privacy",symbol:"doc.text")
                 }.listRowBackground(usesCustomSurfaces ? surface : nil)
             }
             Section {
-                NavigationLink(value:SettingsPage.garlicSaves) label: {
+                NavigationLink(value:SettingsPage.garlicSaves) {
                     settingsRow("Oracle / GarlicSaves",symbol:"checkmark.shield",detail:model.localized(model.useLocalWorker == model.useLocalTransferOracle ? (model.useLocalWorker ? "Local" : (model.garlicSavesAuthorizationState == .verified ? "Remote" : model.garlicSavesAuthorizationLabel)) : "Mixed"),detailColor:model.oracleSettingsStatusVerified ? .green : .orange)
                 }.listRowBackground(usesCustomSurfaces ? surface : nil)
-                NavigationLink(value:SettingsPage.accounts) label: {
+                NavigationLink(value:SettingsPage.accounts) {
                     settingsRow("PSN Accounts",symbol:"person.crop.circle")
                 }.listRowBackground(usesCustomSurfaces ? surface : nil)
             } header: {settingsHeader("Accounts")}
             Section {
-                NavigationLink(value:SettingsPage.appearance) label: {
+                NavigationLink(value:SettingsPage.appearance) {
                     settingsRow("Appearance",symbol:"paintbrush")
                 }.listRowBackground(usesCustomSurfaces ? surface : nil)
-                NavigationLink(value:SettingsPage.network) label: {
+                NavigationLink(value:SettingsPage.network) {
                     settingsRow("Networking",symbol:"network")
                 }.listRowBackground(usesCustomSurfaces ? surface : nil)
-                NavigationLink(value:SettingsPage.diagnostics) label: {
+                NavigationLink(value:SettingsPage.diagnostics) {
                     settingsRow("Diagnostics",symbol:"stethoscope")
                 }.listRowBackground(usesCustomSurfaces ? surface : nil)
-                NavigationLink(value:SettingsPage.language) label: {
+                NavigationLink(value:SettingsPage.language) {
                     settingsRow("Language",symbol:"globe")
                 }.listRowBackground(usesCustomSurfaces ? surface : nil)
-                NavigationLink(value:SettingsPage.background) label: {
+                NavigationLink(value:SettingsPage.background) {
                     settingsRow("Background Work",symbol:"clock.arrow.circlepath")
                 }.listRowBackground(usesCustomSurfaces ? surface : nil)
-                NavigationLink(value:SettingsPage.experimental) label: {
+                NavigationLink(value:SettingsPage.experimental) {
                     settingsRow("Experimental Features",symbol:"flask",detail:updates.developerAccessGranted ? model.localized("Developer mode open") : nil,detailColor:.green)
                 }.listRowBackground(usesCustomSurfaces ? surface : nil)
             } header: {settingsHeader("Features")}
             Section {
-                NavigationLink(value:SettingsPage.files) label: {
+                NavigationLink(value:SettingsPage.files) {
                     settingsRow("Files & Storage",symbol:"folder")
                 }.listRowBackground(usesCustomSurfaces ? surface : nil)
             } header: {settingsHeader("Misc")}
@@ -5056,7 +5056,7 @@ private enum ActivityPage: Hashable { case log }
                 }
                 if model.authorizationInProgress {Button("Cancel",role:.cancel){model.cancel()}}
                 Link("GarlicSaves dashboard",destination:model.workerDashboard)
-                NavigationLink(value:SettingsPage.volunteerWorker) label:{
+                NavigationLink(value:SettingsPage.volunteerWorker) {
                     settingsRow("Contribute as a Worker",symbol:"heart.circle")
                 }
                 Button {showGarlicSavesStats=true} label:{
@@ -5075,7 +5075,7 @@ private enum ActivityPage: Hashable { case log }
                 if !model.authorizationInProgress,let reason=model.backendSwitchBlockReason {
                     Text(model.localized(reason)).garlicFont(.caption).foregroundStyle(.orange)
                 }
-                NavigationLink(value:SettingsPage.localWorker) label: {
+                NavigationLink(value:SettingsPage.localWorker) {
                     settingsRow("Configure JB worker",symbol:"gamecontroller",detail:privacyMode ? (model.localConfig == nil ? nil : "Hidden") : model.localConfig?.ip)
                 }
                 Toggle("Local transfer Oracle",isOn:Binding(get:{model.useLocalTransferOracle},set:{local in
@@ -5172,12 +5172,12 @@ private enum ActivityPage: Hashable { case log }
                 }.pickerStyle(.segmented).accessibilityLabel("Color appearance")
             }.listRowBackground(usesCustomSurfaces ? surface : nil)
             Section {
-                NavigationLink(value:SettingsPage.appIcon) label: {
+                NavigationLink(value:SettingsPage.appIcon) {
                     settingsRow("App Icon",symbol:"app")
                 }
             }.listRowBackground(usesCustomSurfaces ? surface : nil)
             Section {
-                NavigationLink(value:SettingsPage.fonts) label: {
+                NavigationLink(value:SettingsPage.fonts) {
                     settingsRow("Fonts",symbol:"textformat",detail:model.localized(AppFontChoice.name(appFontSelection)))
                 }
             }.listRowBackground(usesCustomSurfaces ? surface : nil)
@@ -5332,7 +5332,7 @@ private enum ActivityPage: Hashable { case log }
                 OnlineProxyView(model:model)
             }
             Section("Diagnostics") {
-                NavigationLink(value:SettingsPage.diagnostics) label: {Label("Network Diagnostics",systemImage:"network")}
+                NavigationLink(value:SettingsPage.diagnostics) {Label("Network Diagnostics",systemImage:"network")}
                     .disabled(model.busy)
                 Text("Run socket and port diagnostics only when you are not transferring files.").garlicFont(.caption).foregroundStyle(.secondary)
             }
@@ -5366,7 +5366,7 @@ private enum ActivityPage: Hashable { case log }
                 }.disabled(model.publishingFiles)
             }
             Section("Save management") {
-                NavigationLink(value:SettingsPage.deleteSaves) label:{Label("Delete Saves",systemImage:"trash")}
+                NavigationLink(value:SettingsPage.deleteSaves) {Label("Delete Saves",systemImage:"trash")}
             }
             }.listRowBackground(usesCustomSurfaces ? surface : nil)
         }.listStyle(.insetGrouped).modifier(EBTListStyle(enabled:usesEBT && model.paletteColor("background")==nil,skinBackground:skinListBackground)).navigationTitle("Files & Storage")
@@ -5384,30 +5384,30 @@ private enum ActivityPage: Hashable { case log }
         List {
             Section("Privacy & terms") {
                 Text("GarlicTransfer iOS is an unofficial open-source client. Keep backups and use only consoles and saves you are authorized to access.")
-                NavigationLink(value:SettingsPage.privacyPolicy) label:{Label("Privacy Policy",systemImage:"hand.raised")}
-                NavigationLink(value:SettingsPage.terms) label:{Label("Terms of Use",systemImage:"doc.text")}
+                NavigationLink(value:SettingsPage.privacyPolicy) {Label("Privacy Policy",systemImage:"hand.raised")}
+                NavigationLink(value:SettingsPage.terms) {Label("Terms of Use",systemImage:"doc.text")}
             }
             Section("Data management") {
                 Text("Local deletion does not delete data held by GarlicSaves, GitHub or other services. Review exported copies in Files and revoke unused credentials with the provider.")
-                NavigationLink(value:SettingsPage.files) label: {Label("Files & Storage",systemImage:"folder")}
-                NavigationLink(value:SettingsPage.accounts) label: {Label("PSN Accounts",systemImage:"person.crop.circle")}
-                NavigationLink(value:SettingsPage.garlicSaves) label: {Label("Oracle / GarlicSaves",systemImage:"checkmark.shield")}
-                NavigationLink(value:SettingsPage.updates) label: {Label("Check for Updates",systemImage:"arrow.triangle.2.circlepath")}
-                NavigationLink(value:SettingsPage.diagnostics) label: {Label("Diagnostics",systemImage:"stethoscope")}
+                NavigationLink(value:SettingsPage.files) {Label("Files & Storage",systemImage:"folder")}
+                NavigationLink(value:SettingsPage.accounts) {Label("PSN Accounts",systemImage:"person.crop.circle")}
+                NavigationLink(value:SettingsPage.garlicSaves) {Label("Oracle / GarlicSaves",systemImage:"checkmark.shield")}
+                NavigationLink(value:SettingsPage.updates) {Label("Check for Updates",systemImage:"arrow.triangle.2.circlepath")}
+                NavigationLink(value:SettingsPage.diagnostics) {Label("Diagnostics",systemImage:"stethoscope")}
             }
             Section("Third-party services") {
                 Text("Support is optional. Payments, renewals, refunds and server data requests are handled by the relevant external provider. Review its terms and final price before paying.")
                 Link("GarlicSaves dashboard",destination:model.workerDashboard)
             }
             Section("Licenses") {
-                NavigationLink(value:SettingsPage.license) label:{Label("GPL-3.0 license",systemImage:"doc.plaintext")}
-                NavigationLink(value:SettingsPage.thirdPartyNotices) label:{Label("Third-party notices",systemImage:"doc.on.doc")}
-                NavigationLink(value:SettingsPage.credits) label: {Label("Credits",systemImage:"person.2")}
+                NavigationLink(value:SettingsPage.license) {Label("GPL-3.0 license",systemImage:"doc.plaintext")}
+                NavigationLink(value:SettingsPage.thirdPartyNotices) {Label("Third-party notices",systemImage:"doc.on.doc")}
+                NavigationLink(value:SettingsPage.credits) {Label("Credits",systemImage:"person.2")}
             }
             Section("Developer contact") {
                 Text("Contact the iOS maintainer through GitHub. Do not include saves, account IDs, credentials or other private data in public reports.")
                 Link("GarlicTransfer iOS GitHub",destination:URL(string:"https://github.com/jxzvyy/GarlicTransfer-ios")!)
-                NavigationLink(value:SettingsPage.securityPolicy) label:{Label("Security policy",systemImage:"lock.shield")}
+                NavigationLink(value:SettingsPage.securityPolicy) {Label("Security policy",systemImage:"lock.shield")}
             }
         }.listStyle(.insetGrouped).navigationTitle("Legal & Privacy")
         // Use system colors and fonts here even if a custom skin has low contrast.
@@ -5453,7 +5453,7 @@ private enum ActivityPage: Hashable { case log }
                     Text("Original GarlicTransfer icon · earthonion and contributors").garlicFont(.footnote)
                     Link("PlayStation-Titles · andshrew",destination:URL(string:"https://github.com/andshrew/PlayStation-Titles")!)
                     Link("SharpEmu · Game cover catalogue",destination:URL(string:"https://github.com/sharpemu/sharpemu-site")!)
-                    NavigationLink(value:SettingsPage.fontLicense) label:{Text("Rajdhani · SIL Open Font License")}
+                    NavigationLink(value:SettingsPage.fontLicense) {Text("Rajdhani · SIL Open Font License")}
                     Text("Sony, PlayStation and PS5 are trademarks of their respective owners. This is an unofficial project.").garlicFont(.footnote).foregroundStyle(.secondary)
                 }
                 Section("Licenses") {
@@ -5492,7 +5492,7 @@ private enum ActivityPage: Hashable { case log }
                     Link(destination:URL(string:"https://ko-fi.com/rival960")!) {
                         settingsRow("Rival960 on Ko-fi",symbol:"heart",external:true)
                     }
-                    NavigationLink(value:SettingsPage.credits) label: {
+                    NavigationLink(value:SettingsPage.credits) {
                         settingsRow("Credits",symbol:"person.2")
                     }
                 } footer:{

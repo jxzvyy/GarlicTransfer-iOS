@@ -40,6 +40,8 @@ class NavigationRoutesTests(unittest.TestCase):
                  "NetworkDiagnosticsView.swift", "LocalJBWorkerSettingsView.swift",
                  "TesterDiagnosticsView.swift", "WorkflowUtilities.swift"]
         sources = "\n".join((APP / name).read_text() for name in files)
+        # The first trailing closure has no label in Swift.
+        self.assertNotRegex(sources, r"NavigationLink\(value:[^\n]+?\)\s+label:\s*\{")
         linked = set(re.findall(r"value:SettingsPage\.(\w+)", sources))
         destinations = CONTENT.split("private func settingsDestination(", 1)[1].split(
             "@State private var oracleMessage", 1

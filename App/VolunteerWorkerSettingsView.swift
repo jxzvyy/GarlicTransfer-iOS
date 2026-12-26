@@ -36,10 +36,10 @@ import GarlicCore
                     }.garlicFont(.caption)
                 }
                 Section("Worker configuration") {
-                    NavigationLink(value:SettingsPage.volunteerSetup) label:{
+                    NavigationLink(value:SettingsPage.volunteerSetup) {
                         Label("Configure JB PS5",systemImage:"network")
                     }
-                    NavigationLink(value:SettingsPage.volunteerConfiguration) label:{
+                    NavigationLink(value:SettingsPage.volunteerConfiguration) {
                         Label("Volunteer worker configuration",systemImage:"slider.horizontal.3")
                     }
                 }
@@ -73,10 +73,10 @@ import GarlicCore
                     Text(model.localized(privacyMode ? "Hidden in Privacy mode" : model.volunteerStatus)).garlicFont(.caption).foregroundStyle(.secondary)
                 }
                 Section {
-                    NavigationLink(value:SettingsPage.volunteerLog) label:{
+                    NavigationLink(value:SettingsPage.volunteerLog) {
                         Label("Volunteer Worker Logs",systemImage:"terminal")
                     }
-                    NavigationLink(value:SettingsPage.liveWorkerLog) label:{
+                    NavigationLink(value:SettingsPage.liveWorkerLog) {
                         Label("Live Worker Logs",systemImage:"waveform.path")
                     }
                 }

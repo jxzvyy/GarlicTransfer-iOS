@@ -93,6 +93,8 @@ jobs:
           test -d /Applications/Xcode_26.3.app
           sudo xcode-select --switch /Applications/Xcode_26.3.app/Contents/Developer
           xcodebuild -version
+      - name: Parse Swift app sources
+        run: xcrun swiftc -frontend -parse App/*.swift
       - name: Swift tests
         run: swift test
       - name: Localization and Python tests
